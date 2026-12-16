@@ -209,14 +209,6 @@
     </button>
   </nav>
   <div class="side-foot">
-    <button onclick="gerarOrdensTeste()" style="background:#0e7a68; color:white; border:1px solid #34d399;">
-      <svg viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
-      Gerar Ordens de Teste
-    </button>
-    <button onclick="limparApenasOrdens()" style="background:#7f1d1d; color:white;">
-      <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
-      Limpar Ordens
-    </button>
     <hr style="border-color:#1e4d40; margin:8px 0;">
     <button onclick="alternarTema()">
       <svg viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
@@ -645,31 +637,6 @@
       }
     } catch (e) {}
     return { colaboradores: [], ordens: [], projetos: [], licoes: [], reconhecimentos: [], tipos_reconhecimento: [...TIPOS_REC_PADRAO], comunicacao: [...COMUNICACAO_PADRAO] };
-  }
-
-  function gerarOrdensTeste() {
-    if (!db.colaboradores.length) { toast('Cadastre colaboradores primeiro.', 'aviso'); return; }
-    const h = hojeISO();
-    const getC = () => db.colaboradores[Math.floor(Math.random() * db.colaboradores.length)].id;
-    
-    for(let i=0; i<20; i++) {
-      const isAtendimento = Math.random() > 0.4;
-      const dtIni = addDias(h, -Math.floor(Math.random()*60));
-      db.ordens.push({
-        id: proximoId++,
-        assunto: ASSUNTOS_SUGERIDOS[Math.floor(Math.random()*ASSUNTOS_SUGERIDOS.length)],
-        colab_abertura: getC(), data_inicio: dtIni,
-        status: isAtendimento ? 'atendimento_mes' : 'abertura_mes',
-        colab_solucao: isAtendimento ? getC() : null, data_final: isAtendimento ? addDias(dtIni, Math.floor(Math.random()*6)) : null
-      });
-    }
-    salvarTudo(); renderDashboard(); toast('20 ordens geradas!');
-  }
-
-  async function limparApenasOrdens() {
-    if (!db.ordens.length) return toast('Já está vazio.', 'aviso');
-    if (!(await confirmar('Apagar todas as ordens do histórico? Os colaboradores, projetos e lições serão mantidos.'))) return;
-    db.ordens = []; proximoId = 1; salvarTudo(); renderDashboard(); toast('Histórico limpo.');
   }
 
   function switchTab(tabId, el) {
