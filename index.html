@@ -99,6 +99,58 @@
   .legend-item { display: flex; align-items: center; gap: 5px; }
   .legend-box { width: 12px; height: 12px; border-radius: 2px; }
   
+  /* ESCALA MENSAL DE TRABALHO */
+  .roster-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;flex-wrap:wrap;margin-bottom:16px;}
+  .roster-heading h3{font-size:15px;color:var(--brand);letter-spacing:.04em;text-transform:uppercase;}
+  .roster-subtitle,.roster-footnote{font-size:12px;color:var(--muted);line-height:1.5;}
+  .roster-actions{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap;}
+  .roster-actions label{display:block;font-size:11px;font-weight:700;color:var(--muted);margin-bottom:6px;}
+  .roster-actions input{display:block;min-width:155px;}
+  .roster-notice{display:flex;flex-direction:column;gap:4px;padding:12px 14px;margin-bottom:15px;border:1px solid var(--line);border-left:3px solid var(--brand);border-radius:9px;background:var(--soft);font-size:12px;color:var(--ink);}
+  .roster-notice span{color:var(--muted);}
+  .roster-table-wrap{overflow-x:auto;max-width:100%;}
+  .roster-table{min-width:1250px;font-size:11px;border-collapse:separate;border-spacing:0;}
+  .roster-table th,.roster-table td{padding:7px 5px;text-align:center;vertical-align:middle;border-right:1px solid var(--line);border-bottom:1px solid var(--line);}
+  .roster-table th{position:sticky;top:0;z-index:2;background:var(--soft);font-size:10px;}
+  .roster-table .roster-employee{text-align:left;min-width:105px;font-weight:800;color:var(--brand);}
+  .roster-table .roster-branch{text-align:left;min-width:145px;white-space:normal;}
+  .roster-table .roster-hours{min-width:100px;white-space:nowrap;}
+  .roster-table .roster-group{min-width:100px;white-space:normal;}
+  .roster-table .roster-day{min-width:43px;}
+  .roster-table .roster-day small{display:block;font-size:9px;color:var(--muted);font-weight:600;margin-bottom:2px;}
+  .roster-table .roster-sunday{background:rgba(185,154,118,.12);}
+  .roster-table select{width:100%;min-width:42px;padding:5px 2px;font-size:10px;text-align:center;border-radius:6px;background:var(--card);}
+  .roster-table select.status-m{background:rgba(59,130,246,.12);color:#2563eb;}
+  .roster-table select.status-t{background:rgba(16,185,129,.13);color:#087b58;}
+  .roster-table select.status-folga{background:rgba(185,138,85,.16);color:#95652e;}
+  .roster-table select.status-fer{background:rgba(189,114,114,.16);color:#a34f4f;}
+  .roster-legend{display:flex;gap:12px 20px;flex-wrap:wrap;margin-top:16px;font-size:11px;color:var(--muted);}
+  .roster-legend span{display:flex;align-items:center;gap:6px;}
+  .roster-code{display:inline-flex;align-items:center;justify-content:center;min-width:28px;padding:4px 7px;border-radius:6px;font-size:10px;}
+  .code-m{background:rgba(59,130,246,.12);color:#2563eb;}
+  .code-t{background:rgba(16,185,129,.13);color:#087b58;}
+  .code-folga{background:rgba(185,138,85,.16);color:#95652e;}
+  .code-fer{background:rgba(189,114,114,.16);color:#a34f4f;}
+  .roster-footnote{margin-top:12px;}
+  [data-theme="dark"] .roster-table select.status-m{color:#93c5fd;}
+  [data-theme="dark"] .roster-table select.status-t{color:#6ee7b7;}
+  [data-theme="dark"] .roster-table select.status-folga{color:#f0c48e;}
+  [data-theme="dark"] .roster-table select.status-fer{color:#f0aaaa;}
+  @media print{
+    body{display:block;height:auto;overflow:visible;background:#fff!important;color:#111!important;}
+    .sidebar,.topbar,.roster-actions,.roster-footnote{display:none!important;}
+    .main,.content{display:block;overflow:visible;padding:0!important;}
+    .tab-content{display:none!important;}
+    #tab-escala{display:block!important;}
+    #tab-escala>.card:not(.monthly-roster-card){display:none!important;}
+    .monthly-roster-card{display:block!important;box-shadow:none!important;border:0!important;padding:0!important;background:#fff!important;}
+    .roster-table-wrap{overflow:visible!important;}
+    .roster-table{min-width:0!important;width:100%!important;font-size:7px!important;}
+    .roster-table th,.roster-table td{padding:3px 2px!important;color:#111!important;background:#fff!important;}
+    .roster-table select{appearance:none;border:0!important;padding:0!important;color:#111!important;background:transparent!important;font-size:7px!important;}
+    .roster-notice,.roster-legend{color:#111!important;background:#fff!important;}
+  }
+
   /* COMPONENTES DE PROJETOS E LIÇÕES */
   .item-list{display:flex; flex-direction:column; gap:10px;}
   .item-card{border:1px solid var(--line); border-radius:10px; padding:18px; background:var(--card); transition:0.2s;}
@@ -781,6 +833,38 @@
                 <tbody id="tabela-escala-corpo"></tbody>
             </table>
         </div>
+      </div>
+
+      <!-- NOVO MÓDULO: ESCALA MENSAL DE TRABALHO -->
+      <div class="card monthly-roster-card">
+        <div class="roster-heading">
+          <div>
+            <h3 style="margin-bottom:6px;">Escala de Trabalho</h3>
+            <p class="roster-subtitle">Planejamento mensal dos quatro colaboradores, com turnos, folgas e rodízio de domingos.</p>
+          </div>
+          <div class="roster-actions">
+            <label for="escala-mes">Mês da escala</label>
+            <input type="month" id="escala-mes" value="2026-12" onchange="renderEscalaMensal()">
+            <button class="btn-secondary" type="button" onclick="imprimirEscalaMensal()">🖨️ Imprimir</button>
+          </div>
+        </div>
+        <div class="roster-notice">
+          <strong>Rodízio de domingo:</strong> Grupo A — 06 e 20/12; Grupo B — 13 e 27/12.
+          <span>Os dias 01 a 13 estão sem preenchimento porque a escala enviada contém os registros a partir do dia 14.</span>
+        </div>
+        <div class="table-wrap roster-table-wrap">
+          <table class="roster-table" id="tabela-escala-mensal">
+            <thead id="escala-mensal-cabecalho"></thead>
+            <tbody id="escala-mensal-corpo"></tbody>
+          </table>
+        </div>
+        <div class="roster-legend">
+          <span><b class="roster-code code-m">M</b> Manhã (08h ou 09h, conforme horário)</span>
+          <span><b class="roster-code code-t">T</b> Tarde (13h–22h)</span>
+          <span><b class="roster-code code-folga">Folga</b> Descanso</span>
+          <span><b class="roster-code code-fer">FER</b> Empresa fechada (Natal)</span>
+        </div>
+        <p class="roster-footnote">Clique em qualquer dia para alterar a situação. As alterações ficam salvas neste navegador.</p>
       </div>
     </section>
 
@@ -1604,6 +1688,91 @@
   // ==========================================
 
   // ==========================================
+  // ESCALA MENSAL DE TRABALHO
+  // ==========================================
+  const KEY_ESCALA_MENSAL = 'gestao_integrada_escala_mensal_v1';
+  const escalaDezembro2026 = [
+    {nome:'JAYNARA',filial:'SILVERNET JB TECNOLOGIA',horario:'13:00 – 22:00',grupo:'Grupo A · Seg',dias:['T','T','T','Folga','T','Folga','T','T','T','T','Folga','FER','T','Folga','T','T','T','Folga']},
+    {nome:'HAYANA',filial:'SILVERNET JB TECNOLOGIA',horario:'08:00 – 17:00',grupo:'Grupo B · Seg',dias:['M','M','Folga','M','M','M','Folga','M','M','Folga','M','FER','Folga','M','M','M','Folga','M']},
+    {nome:'GABRIEL',filial:'SILVERNET TECNOLOGIA',horario:'13:00 – 22:00',grupo:'Grupo B · Qui',dias:['T','T','T','T','Folga','T','Folga','T','T','T','T','FER','T','Folga','T','T','T','T']},
+    {nome:'RENATO',filial:'SILVERNET TECNOLOGIA',horario:'09:00 – 18:00',grupo:'Grupo A · Ter',dias:['M','Folga','M','M','M','Folga','M','M','Folga','M','M','FER','M','Folga','M','Folga','M','M']}
+  ];
+  const escalaDiasPermitidos = ['','M','T','Folga','FER'];
+
+  function carregarEscalasMensais(){
+    try{return JSON.parse(localStorage.getItem(KEY_ESCALA_MENSAL) || '{}');}
+    catch(e){return {};}
+  }
+
+  function dadosEscalaDoMes(mes){
+    const salvas = carregarEscalasMensais();
+    if(salvas[mes]) return salvas[mes];
+    if(mes === '2026-12') return JSON.parse(JSON.stringify(escalaDezembro2026));
+    return escalaDezembro2026.map(c=>({...c,dias:[]}));
+  }
+
+  function salvarEscalaMensal(){
+    const mes = $('escala-mes').value;
+    if(!mes) return;
+    const todas = carregarEscalasMensais();
+    todas[mes] = escalaMensalAtual;
+    localStorage.setItem(KEY_ESCALA_MENSAL,JSON.stringify(todas));
+  }
+
+  let escalaMensalAtual = [];
+
+  function renderEscalaMensal(){
+    const campoMes = $('escala-mes');
+    const mes = campoMes && campoMes.value ? campoMes.value : '2026-12';
+    const [ano,numeroMes] = mes.split('-').map(Number);
+    const totalDias = new Date(ano,numeroMes,0).getDate();
+    const nomesDias = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+    escalaMensalAtual = dadosEscalaDoMes(mes);
+    let cabecalho = '<tr><th rowspan="2">Funcionário</th><th rowspan="2">Filial</th><th rowspan="2">Horário</th><th rowspan="2">Grupo / folga fixa</th>';
+    for(let dia=1;dia<=totalDias;dia++){
+      const semana = new Date(ano,numeroMes-1,dia).getDay();
+      cabecalho += '<th class="roster-day '+(semana===0?'roster-sunday':'')+'"><small>'+nomesDias[semana]+'</small>'+String(dia).padStart(2,'0')+'</th>';
+    }
+    cabecalho += '</tr><tr>';
+    for(let dia=1;dia<=totalDias;dia++){
+      const semana = new Date(ano,numeroMes-1,dia).getDay();
+      cabecalho += '<th class="roster-day '+(semana===0?'roster-sunday':'')+'">'+nomesDias[semana]+'</th>';
+    }
+    cabecalho += '</tr>';
+    $('escala-mensal-cabecalho').innerHTML = cabecalho;
+    $('escala-mensal-corpo').innerHTML = escalaMensalAtual.map((colab,indice)=>{
+      let celulas = '';
+      for(let dia=1;dia<=totalDias;dia++){
+        const valor = colab.dias[dia-1] || '';
+        const classe = valor==='M'?'status-m':valor==='T'?'status-t':valor==='Folga'?'status-folga':valor==='FER'?'status-fer':'';
+        const semana = new Date(ano,numeroMes-1,dia).getDay();
+        celulas += '<td class="roster-day '+(semana===0?'roster-sunday':'')+'"><select aria-label="'+esc(colab.nome)+' dia '+dia+'" onchange="alterarDiaEscala('+indice+','+dia+',this.value)" class="'+classe+'"><option value="" '+(!valor?'selected':'')+'>—</option>'+escalaDiasPermitidos.slice(1).map(op=>'<option value="'+op+'" '+(valor===op?'selected':'')+'>'+op+'</option>').join('')+'</select></td>';
+      }
+      return '<tr><td class="roster-employee">'+esc(colab.nome)+'</td><td class="roster-branch">'+esc(colab.filial)+'</td><td class="roster-hours">'+esc(colab.horario)+'</td><td class="roster-group">'+esc(colab.grupo)+'</td>'+celulas+'</tr>';
+    }).join('');
+    const dataMes = new Date(ano,numeroMes-1,1).toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
+    const titulo = $('tabela-escala-mensal');
+    if(titulo) titulo.setAttribute('aria-label','Escala de trabalho — '+dataMes);
+    const aviso = document.querySelector('.roster-notice');
+    if(aviso) aviso.innerHTML = mes==='2026-12'
+      ? '<strong>Rodízio de domingo:</strong> Grupo A — 06 e 20/12; Grupo B — 13 e 27/12.<span>Os dias 01 a 13 estão sem preenchimento porque a escala enviada contém os registros a partir do dia 14.</span>'
+      : '<strong>Escala mensal:</strong> '+dataMes+'.<span>Preencha os turnos e folgas selecionando uma opção em cada dia. As alterações são salvas automaticamente neste navegador.</span>';
+  }
+
+  function alterarDiaEscala(indice,dia,valor){
+    if(!escalaMensalAtual[indice]) return;
+    escalaMensalAtual[indice].dias[dia-1] = valor;
+    salvarEscalaMensal();
+    const seletor = document.querySelectorAll('#escala-mensal-corpo tr')[indice]?.querySelectorAll('select')[dia-1];
+    if(seletor) seletor.className = valor==='M'?'status-m':valor==='T'?'status-t':valor==='Folga'?'status-folga':valor==='FER'?'status-fer':'';
+  }
+
+  function imprimirEscalaMensal(){
+    renderEscalaMensal();
+    window.print();
+  }
+
+  // ==========================================
   // BLOQUEIO LOCAL DE ACESSO
   // ==========================================
   const AUTH_KEY = 'gestao_integrada_senha_hash_v1';
@@ -1717,6 +1886,7 @@
     
     // Renderiza as abas que não são a inicial para já estarem prontas
     renderizarEscala();
+    renderEscalaMensal();
     renderComunicacao();
   }
 
