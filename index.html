@@ -2049,6 +2049,121 @@
     window.print();
   }
 
+  // ==========================================
+  // NOVA ESCALA 5x2 — armazenamento independente da escala antiga
+  const KEY_ESCALA_5X2='gestao_integrada_escala_5x2_v1';
+  const KEY_EQUIPE_5X2='gestao_integrada_equipe_5x2_v1';
+  function carregarEquipe5x2(){
+    try{
+      const salva=JSON.parse(localStorage.getItem(KEY_EQUIPE_5X2)||'null');
+      return Array.isArray(salva)&&salva.length?salva:baseEscala5x2.map((c,i)=>({...c,id:'base-'+i}));
+    }catch(e){return baseEscala5x2.map((c,i)=>({...c,id:'base-'+i}));}
+  }
+  function salvarEquipe5x2(){localStorage.setItem(KEY_EQUIPE_5X2,JSON.stringify(equipe5x2Atual));}
+  let equipe5x2Atual=[];
+  function adicionarColaborador5x2(){
+    const nome=$('novo-5x2-nome').value.trim().toUpperCase();
+    const filial=$('novo-5x2-filial').value.trim().toUpperCase();
+    const horario=$('novo-5x2-horario').value.trim();
+    if(!nome){alert('Informe o nome do colaborador.');$('novo-5x2-nome').focus();return;}
+    if(equipe5x2Atual.some(c=>c.nome.toUpperCase()===nome)){alert('Já existe um colaborador com esse nome.');return;}
+    const novo={id:'colab-'+Date.now(),nome,filial:filial||'NÃO INFORMADA',horario,turno:'M',folgas:[],dias:[]};
+    equipe5x2Atual.push(novo);salvarEquipe5x2();
+    const mes=$('escala-5x2-mes').value,[ano,m]=mes.split('-').map(Number),total=new Date(ano,m,0).getDate();
+    escala5x2Atual.push({...novo,dias:Array(total).fill('')});salvarEscala5x2();
+    $('novo-5x2-nome').value='';$('novo-5x2-filial').value='';$('novo-5x2-horario').value='';
+    renderEscala5x2();
+  }
+  function removerColaborador5x2(indice){
+    const c=equipe5x2Atual[indice];if(!c)return;
+    if(!confirm('Remover '+c.nome+' de todas as escalas 5x2 deste navegador?'))return;
+    equipe5x2Atual=equipe5x2Atual.filter((_,i)=>i!==indice);salvarEquipe5x2();
+    const dados=carregarDados5x2();
+    Object.keys(dados).forEach(mes=>{dados[mes]=dados[mes].filter(x=>x.nome!==c.nome);});
+    localStorage.setItem(KEY_ESCALA_5X2,JSON.stringify(dados));
+    renderEscala5x2();
+  }
+
+  const baseEscala5x2=[
+    {nome:'JAYNARA',filial:'SILVERNET JB TECNOLOGIA',horario:'13:00 – 22:00',turno:'T',folgas:[0,1]},
+    {nome:'HAYANA',filial:'SILVERNET JB TECNOLOGIA',horario:'08:00 – 17:00',turno:'M',folgas:[1,2]},
+    {nome:'GABRIEL',filial:'SILVERNET TECNOLOGIA',horario:'13:00 – 22:00',turno:'T',folgas:[2,3]},
+    {nome:'RENATO',filial:'SILVERNET TECNOLOGIA',horario:'09:00 – 18:00',turno:'M',folgas:[4,5]}
+  ];
+  equipe5x2Atual=carregarEquipe5x2();
+  let escala5x2Atual=[];
+  function carregarDados5x2(){try{return JSON.parse(localStorage.getItem(KEY_ESCALA_5X2)||'{}');}catch(e){return {};}}
+  function gerarEscala5x2Padrao(mes){
+    const [ano,m]=mes.split('-').map(Number),total=new Date(ano,m,0).getDate();
+    return baseEscala5x2.map(c=>({...c,folgas:[...c.folgas],dias:Array.from({length:total},(_,i)=>c.folgas.includes(new Date(ano,m-1,i+1).getDay())?'Folga':c.turno)}));
+  }
+  function salvarEscala5x2(){const mes=$('escala-5x2-mes')?.value;if(!mes)return;const d=carregarDados5x2();d[mes]=escala5x2Atual;localStorage.setItem(KEY_ESCALA_5X2,JSON.stringify(d));}
+  function semanasDoMes5x2(mes){
+    const [ano,m]=mes.split('-').map(Number),total=new Date(ano,m,0).getDate(),semanas=[];
+    let dia=1;
+    while(dia<=total){const dow=new Date(ano,m-1,dia).getDay(),inicio=dia-(dow===0?6:dow-1),fim=Math.min(total,inicio+6);semanas.push({inicio:Math.max(1,inicio),fim,completa:inicio>=1&&fim-inicio===6});dia=fim+1;}
+    return semanas;
+  }
+  function renderEscala5x2(){
+    const mes=$('escala-5x2-mes')?.value||'2026-12',[ano,m]=mes.split('-').map(Number),total=new Date(ano,m,0).getDate(),dias=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+    const salvas=carregarDados5x2(),mesSalvo=salvas[mes]||gerarEscala5x2Padrao(mes);
+    equipe5x2Atual=carregarEquipe5x2();
+    const [anoMes,mesNum]=mes.split('-').map(Number),diasMes=new Date(anoMes,mesNum,0).getDate();
+    escala5x2Atual=equipe5x2Atual.map(c=>{
+      const existente=mesSalvo.find(x=>x.nome===c.nome);
+      return {...c,...(existente||{}),id:c.id,dias:Array.isArray(existente?.dias)?existente.dias.slice(0,diasMes).concat(Array(Math.max(0,diasMes-existente.dias.length)).fill('')):Array.from({length:diasMes},(_,i)=>c.folgas?.includes(new Date(anoMes,mesNum-1,i+1).getDay())? 'Folga':(c.id&&String(c.id).startsWith('colab-')?'':c.turno))};
+    });
+    const marco=mes<'2026-12'?'Regra nova ainda não vigente neste mês':mes==='2026-12'?'Regra 5x2 aplicável a partir de 16/12/2026':mes<'2027-12'?'Até 42 horas semanais (fase de transição)':mes==='2027-12'?'Até 15/12: 42h; a partir de 16/12: 40h semanais':'Até 40 horas semanais (fase definitiva)';
+    const faseAtual=mes<'2026-12'?'Antes do início da nova regra':mes<'2027-12'?'Fase vigente: até 42 horas por semana':mes==='2027-12'?'Transição em 16/12/2027: 42h até dia 15 e 40h a partir do dia 16':'Fase vigente: até 40 horas por semana';
+    $('escala-5x2-regras').innerHTML=
+      '<div class="five2-rule"><strong>5 dias de trabalho</strong><span>Organização geral da jornada 5x2, com dois dias de descanso remunerado por semana.</span></div>'+
+      '<div class="five2-rule"><strong>2 descansos</strong><span>Dois repousos semanais remunerados, cada um com 24 horas consecutivas.</span></div>'+
+      '<div class="five2-rule"><strong>Até 8 horas por dia</strong><span>Limite normal diário. O intervalo para refeição e descanso não integra a jornada.</span></div>'+
+      '<div class="five2-rule"><strong>Limite semanal</strong><span>'+marco+'.</span></div>';
+    $('escala-5x2-transicao').innerHTML=
+      '<h4>REGRAS DA NOVA JORNADA — CLT</h4>'+
+      '<div class="five2-transition-grid">'+
+      '<div class="five2-transition-item '+(mes>='2026-12'&&mes<'2027-12'?'current':'')+'"><strong>16/12/2026 a 15/12/2027</strong><span>Limite normal de 42 horas por semana e dois descansos semanais remunerados.</span></div>'+
+      '<div class="five2-transition-item '+(mes>='2027-12'?'current':'')+'"><strong>A partir de 16/12/2027</strong><span>Limite normal de 40 horas por semana, mantendo os dois descansos remunerados.</span></div>'+
+      '<div class="five2-transition-item"><strong>Descanso entre jornadas</strong><span>Intervalo mínimo de 11 horas consecutivas entre o fim de uma jornada e o início da próxima.</span></div>'+
+      '<div class="five2-transition-item"><strong>Domingos e sequência</strong><span>Um descanso preferencialmente aos domingos. Não ultrapassar seis dias consecutivos de trabalho; no comércio, descanso dominical ao menos uma vez a cada três semanas.</span></div>'+
+      '</div>'+
+      '<p style="margin:10px 0 0;font-size:12px;color:var(--ink);font-weight:700">SALÁRIO E CÁLCULO: a mudança não pode reduzir o salário nominal. Para o cálculo do salário-hora, o divisor passa a 210 na fase de 42h e a 200 na fase de 40h.</p>'+
+      '<p style="margin:8px 0 0;font-size:11px;color:var(--muted);font-weight:600">A escala mensal de revezamento deve ser organizada quando houver trabalho aos domingos. Compensações, distribuição diferente dos descansos e jornadas especiais dependem das condições previstas em acordo ou convenção coletiva. Para jornadas superiores a 6 horas, o intervalo para refeição é, em regra, de no mínimo 1 hora, podendo ser reduzido a 30 minutos por negociação coletiva. Confirme o enquadramento da atividade e a norma coletiva da categoria.</p>';
+    $('escala-5x2-guia-legal').innerHTML=
+      '<h4>GUIA COMPLETO — NOVAS REGRAS TRABALHISTAS DA JORNADA 5X2</h4>'+
+      '<div class="five2-legal-grid">'+
+      '<section class="five2-legal-section"><h5>1. Base legal e prazos</h5><p><b>Base normativa:</b> Emenda Constitucional nº 141/2026, Decreto nº 13.173/2026, Portaria MTE nº 2.041/2026 e Portaria MTE nº 2.141/2026.</p><ul><li><b>Até 15/12/2026:</b> limite anterior de 44 horas semanais e um repouso.</li><li><b>16/12/2026 a 15/12/2027:</b> até 42 horas semanais e dois repousos remunerados.</li><li><b>A partir de 16/12/2027:</b> até 40 horas semanais e dois repousos remunerados.</li></ul><p>Aplica-se a contratos novos e em andamento abrangidos pela Constituição e regulamentação.</p></section>'+
+      '<section class="five2-legal-section"><h5>2. Jornada, folgas e domingos</h5><ul><li>Limite normal de até 8 horas por dia, observado o limite semanal de cada etapa.</li><li>Dois descansos remunerados por semana, cada um com 24 horas consecutivas; podem ser seguidos ou separados.</li><li>Um descanso preferencialmente no domingo.</li><li>Intervalo mínimo de 11 horas entre jornadas, além dos descansos semanais.</li><li>Ninguém pode trabalhar mais de 6 dias seguidos sem folga.</li><li>Domingos: comércio em geral, ao menos uma folga dominical a cada 3 semanas; demais atividades com trabalho aos domingos, ao menos uma a cada 4 semanas. Para mulheres, observar o revezamento quinzenal do art. 386 da CLT.</li><li>Onde houver trabalho aos domingos, manter escala mensal de revezamento disponível à fiscalização.</li></ul></section>'+
+      '<section class="five2-legal-section"><h5>3. Compensação e regimes especiais</h5><ul><li>Jornada de 8h24 por dia para totalizar 42 horas em cinco dias exige acordo de compensação permitido pela legislação ou instrumento coletivo; sem amparo, o excedente pode ser hora extra.</li><li>Escalas 12x36 e turnos de revezamento podem continuar nas condições legais e coletivas, observando a média mensal e os dois descansos.</li><li>Semana com apenas uma folga somente nas hipóteses de compensação previstas em acordo ou convenção coletiva, respeitando o máximo de seis dias seguidos e a média mensal de duas folgas por semana.</li><li>Atividades insalubres e profissões com jornada especial possuem exigências adicionais. A compensação não elimina pausas, intervalos ou proteções específicas.</li></ul></section>'+
+      '<section class="five2-legal-section"><h5>4. Salário, divisores e remuneração</h5><ul><li>É proibida a redução salarial pela nova jornada. Para mensalistas, a segunda folga não gera aumento automático, mas também não pode reduzir o salário.</li><li>Divisor de referência: 220 até 15/12/2026; 210 na fase de 42h; 200 na fase de 40h. Divisor mais favorável previsto em contrato ou norma coletiva permanece.</li><li>Quem recebe por hora deve ter o valor ajustado para preservar a média remuneratória dos 12 meses anteriores à mudança (ou período contratual menor).</li><li>Comissões, peças e tarefas devem ser ajustadas para preservar a média remuneratória de referência.</li><li>Para horistas, o repouso semanal remunerado segue cálculo próprio; eventual parcela embutida na hora deve aparecer discriminada no contracheque.</li><li>Falta injustificada pode gerar desconto único da remuneração do repouso daquela semana, mas não elimina os dois dias de descanso. Faltas justificadas e férias não geram essa perda.</li></ul></section>'+
+      '<section class="five2-legal-section"><h5>5. Abrangência e exceções</h5><ul><li>Abrange empregados CLT urbanos e rurais, domésticos e, no que couber, trabalhadores avulsos. Também alcança empregados públicos celetistas.</li><li>Servidores estatutários seguem o regime jurídico próprio.</li><li>Quem já trabalha 40 horas ou menos mantém jornada e salário, mas passa a ter os dois descansos; trabalho em tempo parcial também tem direito aos dois descansos.</li><li>Empregado com diploma de nível superior e remuneração igual ou superior a 2,5 vezes o teto do INSS pode se enquadrar na exceção de controle de horário; os dois descansos permanecem. A exceção não vale para empregados de empresas e órgãos públicos.</li><li>MEI e pequenas empresas não têm dispensa automática enquanto não houver lei complementar específica.</li><li>Contratos terceirizados com o poder público podem ter regra de transição própria.</li></ul></section>'+
+      '<section class="five2-legal-section"><h5>6. Feriados, férias e banco de horas</h5><ul><li>Se o feriado coincidir com dia já marcado como descanso semanal, não há pagamento em dobro apenas pela coincidência.</li><li>As férias não podem começar nos dois dias que antecedem feriado ou repouso semanal.</li><li>Saldo de banco de horas acumulado até 15/12/2026 continua sujeito ao acordo ou convenção que o instituiu; horas posteriores seguem os novos limites.</li><li>Trabalho em dia de descanso só nas atividades permitidas e nas condições legais; deve haver folga compensatória na mesma semana ou pagamento em dobro, conforme o caso.</li></ul></section>'+
+      '<section class="five2-legal-section"><h5>7. Saúde, segurança e fiscalização</h5><ul><li>Se houver prorrogação ou compensação, avaliar os riscos ocupacionais, revisar o PGR quando necessário e preservar pausas e intervalos das Normas Regulamentadoras.</li><li>Nos primeiros 90 dias de cada nova obrigação, aplica-se em regra o critério da dupla visita orientadora, ressalvadas situações como fraude, falta de registro ou embaraço à fiscalização. Isso não suspende os direitos.</li><li>A empresa deve revisar escalas, folha de pagamento e banco de horas, comunicar por escrito os novos horários e observar as informações exigidas no eSocial.</li><li>Cláusulas coletivas incompatíveis deixam de prevalecer na extensão indicada pela regulamentação; condições mais favoráveis e demais benefícios permanecem.</li></ul></section>'+
+      '<section class="five2-legal-section"><h5>8. Atenção para esta escala</h5><p>Este quadro é um organizador mensal da equipe. A validação automática de 5 dias trabalhados e 2 folgas é um alerta operacional, não substitui a análise da jornada efetiva, intervalos, compensações, domingos, feriados, convenção coletiva e regimes especiais.</p><p><b>Importante:</b> conferir a escala com RH/contador e sindicato antes de adotá-la como documento oficial.</p><p class="five2-legal-source">Fonte: Ministério do Trabalho e Emprego — <a href="https://www.gov.br/trabalho-e-emprego/pt-br/assuntos/escala-5x2" target="_blank" rel="noopener">Portal oficial Escala 5x2 e Perguntas Frequentes</a>.</p></section>'+
+      '</div>';
+    let head='<tr><th rowspan="2">Colaborador</th><th rowspan="2">Filial</th><th rowspan="2">Horário</th>';
+    for(let d=1;d<=total;d++){const w=new Date(ano,m-1,d).getDay();head+='<th class="roster-day '+(w===0?'roster-sunday':'')+'"><small>'+dias[w]+'</small>'+String(d).padStart(2,'0')+'</th>';}
+    head+='<th rowspan="2">Dias de trabalho</th><th rowspan="2">Folgas</th></tr>';$('escala-5x2-cabecalho').innerHTML=head;
+    let avisos=[];
+    $('escala-5x2-corpo').innerHTML=escala5x2Atual.map((c,idx)=>{
+      let trabalho=0,folgas=0,html='';
+      for(let d=1;d<=total;d++){const v=c.dias[d-1]||'',w=new Date(ano,m-1,d).getDay();if(v==='M'||v==='T')trabalho++;if(v==='Folga')folgas++;
+        const cls=v==='Folga'?'status-folga':v==='M'?'status-m':v==='T'?'status-t':v==='FER'?'status-fer':'';
+        html+='<td class="roster-day '+(w===0?'roster-sunday ':'')+(v==='Folga'?'five2-rest':'five2-work')+'"><select aria-label="'+esc(c.nome)+' dia '+d+'" class="'+cls+'" onchange="alterarDia5x2('+idx+','+d+',this.value)"><option value="" '+(!v?'selected':'')+'>—</option><option value="M" '+(v==='M'?'selected':'')+'>M</option><option value="T" '+(v==='T'?'selected':'')+'>T</option><option value="Folga" '+(v==='Folga'?'selected':'')+'>Folga</option><option value="FER" '+(v==='FER'?'selected':'')+'>FER</option></select></td>';
+      }
+      semanasDoMes5x2(mes).forEach(w=>{if(!w.completa)return;const arr=c.dias.slice(w.inicio-1,w.fim),f=arr.filter(x=>x==='Folga').length,t=arr.filter(x=>x==='M'||x==='T').length;if(f!==2||t!==5)avisos.push(c.nome+': '+w.inicio+'–'+w.fim+'/'+m+' — '+t+' dia(s) trabalhados e '+f+' folga(s).');});
+      return '<tr><td class="roster-employee">'+esc(c.nome)+'<button class="five2-remove" type="button" title="Remover colaborador" onclick="removerColaborador5x2('+idx+')">Remover</button></td><td class="roster-branch">'+esc(c.filial)+'</td><td class="roster-hours">'+esc(c.horario||'—')+'</td>'+html+'<td><b>'+trabalho+'</b></td><td><b>'+folgas+'</b></td></tr>';
+    }).join('');
+    const base='Os descansos semanais devem somar dois períodos remunerados de 24 horas consecutivas. Respeite no mínimo 11 horas entre jornadas. Os horários-base de 9 horas de permanência pressupõem 1 hora de intervalo não computado; confirme os intervalos efetivos e a convenção coletiva.';
+    const domingo='Rodízio dominical: comércio em geral, pelo menos 1 domingo de descanso a cada 3 semanas; demais atividades com trabalho aos domingos, pelo menos 1 a cada 4 semanas. Para mulheres, observar o revezamento quinzenal do art. 386 da CLT. Confirme o enquadramento da atividade.';
+    $('escala-5x2-alerta').innerHTML=(avisos.length?'<span class="warn">Atenção — revisar semanas completas:</span><br>'+avisos.map(esc).join('<br>'):'<span class="ok">✓ Sem divergências de 5 dias trabalhados e 2 folgas nas semanas completas.</span>')+'<br>'+base+'<br><small>'+domingo+'</small>';
+    if(!salvas[mes])salvarEscala5x2();
+  }
+  function alterarDia5x2(i,d,v){if(!escala5x2Atual[i])return;escala5x2Atual[i].dias[d-1]=v;salvarEscala5x2();renderEscala5x2();}
+  function imprimirEscala5x2(){renderEscala5x2();document.body.classList.add('print-5x2');window.print();setTimeout(()=>document.body.classList.remove('print-5x2'),1500);}
+  window.addEventListener('afterprint',()=>document.body.classList.remove('print-5x2'));
+
   // BLOQUEIO LOCAL DE ACESSO
   // ==========================================
   const AUTH_KEY = 'gestao_integrada_senha_hash_v1';
