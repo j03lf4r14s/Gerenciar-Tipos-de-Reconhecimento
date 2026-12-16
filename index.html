@@ -1347,13 +1347,45 @@
   function renderComunicacao() {
     $('tb-comunicacao').innerHTML = db.comunicacao.map(c => `
       <tr>
-        <td><span style="color:var(--bad); font-weight:500;">"${esc(c.evite)}"</span></td>
-        <td><span style="color:var(--ok); font-weight:500;">"${esc(c.prefira)}"</span></td>
+        <td><span style="color:var(--bad); font-weight:500; white-space:pre-wrap; line-height:1.5;">"${esc(c.evite)}"</span></td>
+        <td>
+          <div style="color:var(--ok); font-weight:500; white-space:pre-wrap; word-break:break-word; line-height:1.6; margin-bottom:10px;">${esc(c.prefira)}</div>
+          <button class="btn-sm btn-secondary" onclick="copiarComunicacao(${c.id})">📋 Copiar texto</button>
+        </td>
         <td>
           <button class="btn-sm btn-danger" onclick="excluirComunicacao(${c.id})">Excluir</button>
         </td>
       </tr>
     `).join('') || '<tr><td colspan="3" class="empty">Nenhuma regra cadastrada.</td></tr>';
+  }
+
+  async function copiarComunicacao(id) {
+    const regra = db.comunicacao.find(c => c.id === id);
+    if (!regra) return;
+    const texto = String(regra.prefira || '')
+      .replace(/\\r\\n?/g, '\\n')
+      .split('\\n')
+      .map(linha => linha.trim())
+      .join('\\n')
+      .replace(/\\n{3,}/g, '\\n\\n')
+      .trim();
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(texto);
+      } else {
+        const campo = document.createElement('textarea');
+        campo.value = texto;
+        campo.style.position = 'fixed';
+        campo.style.opacity = '0';
+        document.body.appendChild(campo);
+        campo.select();
+        document.execCommand('copy');
+        campo.remove();
+      }
+      toast('Texto copiado e organizado!');
+    } catch (erro) {
+      toast('Não foi possível copiar o texto. Tente novamente.', 'error');
+    }
   }
 
   function abrirComunicacao() {
