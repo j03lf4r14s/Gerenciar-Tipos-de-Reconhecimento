@@ -1692,10 +1692,10 @@
   // ==========================================
   const KEY_ESCALA_MENSAL = 'gestao_integrada_escala_mensal_v1';
   const escalaDezembro2026 = [
-    {nome:'JAYNARA',filial:'SILVERNET JB TECNOLOGIA',horario:'13:00 – 22:00',grupo:'Grupo A · Seg',dias:['T','T','T','Folga','T','Folga','T','T','T','T','Folga','FER','T','Folga','T','T','T','Folga']},
-    {nome:'HAYANA',filial:'SILVERNET JB TECNOLOGIA',horario:'08:00 – 17:00',grupo:'Grupo B · Seg',dias:['M','M','Folga','M','M','M','Folga','M','M','Folga','M','FER','Folga','M','M','M','Folga','M']},
-    {nome:'GABRIEL',filial:'SILVERNET TECNOLOGIA',horario:'13:00 – 22:00',grupo:'Grupo B · Qui',dias:['T','T','T','T','Folga','T','Folga','T','T','T','T','FER','T','Folga','T','T','T','T']},
-    {nome:'RENATO',filial:'SILVERNET TECNOLOGIA',horario:'09:00 – 18:00',grupo:'Grupo A · Ter',dias:['M','Folga','M','M','M','Folga','M','M','Folga','M','M','FER','M','Folga','M','Folga','M','M']}
+    {nome:'JAYNARA',filial:'SILVERNET JB TECNOLOGIA',horario:'13:00 – 22:00',grupo:'Grupo A · Seg',dias:Array(13).fill('').concat(['T','T','T','Folga','T','Folga','T','T','T','T','Folga','FER','T','Folga','T','T','T','Folga'])},
+    {nome:'HAYANA',filial:'SILVERNET JB TECNOLOGIA',horario:'08:00 – 17:00',grupo:'Grupo B · Seg',dias:Array(13).fill('').concat(['M','M','Folga','M','M','M','Folga','M','M','Folga','M','FER','Folga','M','M','M','Folga','M'])},
+    {nome:'GABRIEL',filial:'SILVERNET TECNOLOGIA',horario:'13:00 – 22:00',grupo:'Grupo B · Qui',dias:Array(13).fill('').concat(['T','T','T','T','Folga','T','Folga','T','T','T','T','FER','T','Folga','T','T','T','T'])},
+    {nome:'RENATO',filial:'SILVERNET TECNOLOGIA',horario:'09:00 – 18:00',grupo:'Grupo A · Ter',dias:Array(13).fill('').concat(['M','Folga','M','M','M','Folga','M','M','Folga','M','M','FER','M','Folga','M','Folga','M','M'])}
   ];
   const escalaDiasPermitidos = ['','M','T','Folga','FER'];
 
@@ -1732,11 +1732,6 @@
     for(let dia=1;dia<=totalDias;dia++){
       const semana = new Date(ano,numeroMes-1,dia).getDay();
       cabecalho += '<th class="roster-day '+(semana===0?'roster-sunday':'')+'"><small>'+nomesDias[semana]+'</small>'+String(dia).padStart(2,'0')+'</th>';
-    }
-    cabecalho += '</tr><tr>';
-    for(let dia=1;dia<=totalDias;dia++){
-      const semana = new Date(ano,numeroMes-1,dia).getDay();
-      cabecalho += '<th class="roster-day '+(semana===0?'roster-sunday':'')+'">'+nomesDias[semana]+'</th>';
     }
     cabecalho += '</tr>';
     $('escala-mensal-cabecalho').innerHTML = cabecalho;
