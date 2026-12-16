@@ -186,6 +186,14 @@
   .five2-roster-card .roster-heading h3{color:#217346;font-size:21px!important;font-weight:900!important;letter-spacing:.3px;}
   .five2-roster-card .roster-subtitle{font-size:14px!important;font-weight:600!important;}
   .five2-rule-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 14px;}
+  .five2-transition{padding:14px 16px;margin:0 0 14px;border:1px solid var(--line);border-radius:9px;background:var(--soft);color:var(--ink);}
+  .five2-transition h4{margin:0 0 10px;font-size:16px;font-weight:900;color:var(--brand);}
+  .five2-transition-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;}
+  .five2-transition-item{padding:10px;border-radius:7px;background:var(--card);border:1px solid var(--line);}
+  .five2-transition-item strong{display:block;font-size:13px;font-weight:900;margin-bottom:4px;}
+  .five2-transition-item span{display:block;font-size:12px;line-height:1.45;color:var(--muted);font-weight:600;}
+  .five2-transition-item.current{border:2px solid #217346;background:rgba(33,115,70,.08);}
+  @media(max-width:700px){.five2-transition-grid{grid-template-columns:1fr;}}
   .five2-rule{padding:12px 14px;border:1px solid var(--line);border-left:4px solid #217346;border-radius:8px;background:var(--soft);min-width:0;}
   .five2-rule strong{display:block;font-size:15px;font-weight:900;color:var(--brand);margin-bottom:4px;}
   .five2-rule span{font-size:13px;font-weight:600;color:var(--muted);line-height:1.45;}
@@ -999,6 +1007,7 @@
           <div class="roster-actions"><div><label for="escala-5x2-mes">Mês da escala 5x2</label><input type="month" id="escala-5x2-mes" value="2026-12" onchange="renderEscala5x2()"></div><button class="btn-secondary" type="button" onclick="imprimirEscala5x2()">🖨️ Imprimir 5x2 / PDF</button></div>
         </div>
         <div class="five2-rule-grid" id="escala-5x2-regras"></div>
+        <div class="five2-transition" id="escala-5x2-transicao"></div>
         <div class="five2-alert" id="escala-5x2-alerta"></div>
         <div class="table-wrap roster-table-wrap"><table class="roster-table five2-table" id="tabela-escala-5x2"><thead id="escala-5x2-cabecalho"></thead><tbody id="escala-5x2-corpo"></tbody></table></div>
         <div class="roster-legend five2-legend"><span><b class="roster-code code-m">M</b> Manhã</span><span><b class="roster-code code-t">T</b> Tarde</span><span><b class="roster-code code-folga">F</b> Folga semanal</span><span><b class="roster-code code-fer">FER</b> Feriado/empresa fechada (não substitui automaticamente as duas folgas)</span></div>
@@ -1957,11 +1966,20 @@
     const salvas=carregarDados5x2();escala5x2Atual=salvas[mes]||gerarEscala5x2Padrao(mes);
     escala5x2Atual.forEach(c=>{if(!Array.isArray(c.dias))c.dias=[];});
     const marco=mes<'2026-12'?'Regra nova ainda não vigente neste mês':mes==='2026-12'?'Regra 5x2 aplicável a partir de 16/12/2026':mes<'2027-12'?'Até 42 horas semanais (fase de transição)':mes==='2027-12'?'Até 15/12: 42h; a partir de 16/12: 40h semanais':'Até 40 horas semanais (fase definitiva)';
+    const faseAtual=mes<'2026-12'?'Antes do início da nova regra':mes<'2027-12'?'Fase vigente: até 42 horas por semana':mes==='2027-12'?'Transição em 16/12/2027: 42h até dia 15 e 40h a partir do dia 16':'Fase vigente: até 40 horas por semana';
     $('escala-5x2-regras').innerHTML=
-      '<div class="five2-rule"><strong>5 dias de trabalho</strong><span>Modelo semanal com até cinco dias trabalhados.</span></div>'+
-      '<div class="five2-rule"><strong>2 descansos</strong><span>Dois repousos semanais remunerados de 24 horas consecutivas cada.</span></div>'+
-      '<div class="five2-rule"><strong>Jornada diária</strong><span>Limite normal de 8 horas por dia; intervalo não computado na jornada.</span></div>'+
+      '<div class="five2-rule"><strong>5 dias de trabalho</strong><span>Organização geral da jornada 5x2, com dois dias de descanso remunerado por semana.</span></div>'+
+      '<div class="five2-rule"><strong>2 descansos</strong><span>Dois repousos semanais remunerados, cada um com 24 horas consecutivas.</span></div>'+
+      '<div class="five2-rule"><strong>Até 8 horas por dia</strong><span>Limite normal diário. O intervalo para refeição e descanso não integra a jornada.</span></div>'+
       '<div class="five2-rule"><strong>Limite semanal</strong><span>'+marco+'.</span></div>';
+    $('escala-5x2-transicao').innerHTML=
+      '<h4>REGRAS DA NOVA JORNADA — CLT</h4>'+
+      '<div class="five2-transition-grid">'+
+      '<div class="five2-transition-item '+(mes>='2026-12'&&mes<'2027-12'?'current':'')+'"><strong>16/12/2026 a 15/12/2027</strong><span>Máximo de 42 horas semanais e dois descansos remunerados por semana.</span></div>'+
+      '<div class="five2-transition-item '+(mes>='2027-12'?'current':'')+'"><strong>A partir de 16/12/2027</strong><span>Máximo de 40 horas semanais, mantendo os dois descansos remunerados.</span></div>'+
+      '<div class="five2-transition-item"><strong>Garantias gerais</strong><span>Sem redução salarial pela mudança; um descanso deve coincidir preferencialmente com domingo e não se deve ultrapassar seis dias consecutivos de trabalho.</span></div>'+
+      '</div>'+
+      '<p style="margin:10px 0 0;font-size:11px;color:var(--muted);font-weight:600">A aplicação deve respeitar a atividade, os regimes especiais e a convenção ou acordo coletivo aplicável.</p>';
     let head='<tr><th rowspan="2">Colaborador</th><th rowspan="2">Filial</th><th rowspan="2">Horário</th>';
     for(let d=1;d<=total;d++){const w=new Date(ano,m-1,d).getDay();head+='<th class="roster-day '+(w===0?'roster-sunday':'')+'"><small>'+dias[w]+'</small>'+String(d).padStart(2,'0')+'</th>';}
     head+='<th rowspan="2">Dias de trabalho</th><th rowspan="2">Folgas</th></tr>';$('escala-5x2-cabecalho').innerHTML=head;
@@ -1975,7 +1993,7 @@
       semanasDoMes5x2(mes).forEach(w=>{if(!w.completa)return;const arr=c.dias.slice(w.inicio-1,w.fim),f=arr.filter(x=>x==='Folga').length,t=arr.filter(x=>x==='M'||x==='T').length;if(f!==2||t!==5)avisos.push(c.nome+': '+w.inicio+'–'+w.fim+'/'+m+' — '+t+' dia(s) trabalhados e '+f+' folga(s).');});
       return '<tr><td class="roster-employee">'+esc(c.nome)+'</td><td class="roster-branch">'+esc(c.filial)+'</td><td class="roster-hours">'+esc(c.horario||'')+'</td>'+html+'<td><b>'+trabalho+'</b></td><td><b>'+folgas+'</b></td></tr>';
     }).join('');
-    const base='As folgas podem ser seguidas ou separadas; uma deve coincidir preferencialmente com domingo. Respeite também 11 horas entre jornadas. Os horários-base de 9 horas de permanência pressupõem 1 hora de intervalo não computado; confirme os intervalos efetivos e a convenção coletiva.';
+    const base='Os descansos podem ser consecutivos ou separados, conforme as regras aplicáveis, sendo um preferencialmente aos domingos. Respeite o intervalo mínimo entre jornadas e as condições da convenção coletiva. Os horários-base de 9 horas de permanência pressupõem 1 hora de intervalo não computado; confirme os intervalos efetivos.';
     const domingo='Rodízio dominical: comércio em geral, pelo menos 1 domingo de descanso a cada 3 semanas; demais atividades com trabalho aos domingos, pelo menos 1 a cada 4 semanas. Para mulheres, observar o revezamento quinzenal do art. 386 da CLT. Confirme o enquadramento da atividade.';
     $('escala-5x2-alerta').innerHTML=(avisos.length?'<span class="warn">Atenção — revisar semanas completas:</span><br>'+avisos.map(esc).join('<br>'):'<span class="ok">✓ Sem divergências de 5 dias trabalhados e 2 folgas nas semanas completas.</span>')+'<br>'+base+'<br><small>'+domingo+'</small>';
     if(!salvas[mes])salvarEscala5x2();
