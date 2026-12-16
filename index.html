@@ -195,6 +195,13 @@
   .five2-legal-section p{margin:5px 0;}.five2-legal-section ul{margin:6px 0 0;padding-left:18px;}
   .five2-legal-source{font-size:11px!important;color:var(--muted)!important;overflow-wrap:anywhere;}
   @media(max-width:700px){.five2-legal-grid{grid-template-columns:1fr;}}
+  .roster-add-button{margin-top:10px;padding:8px 13px;font-size:13px;font-weight:800;}
+  .roster-add-form{display:flex;flex-wrap:wrap;align-items:end;gap:10px;padding:14px;margin:0 0 12px;border:1px solid var(--line);border-radius:10px;background:var(--soft);}
+  .roster-add-form[hidden]{display:none!important;}
+  .roster-add-form .field{display:flex;flex:1;flex-direction:column;gap:5px;min-width:180px;}
+  .roster-add-form label{font-size:12px;font-weight:800;color:var(--ink);}
+  .roster-add-form input{width:100%;padding:10px;border:1px solid var(--line);border-radius:7px;background:var(--card);color:var(--ink);}
+  @media print{body.print-monthly-roster .roster-add-button,body.print-monthly-roster .roster-add-form{display:none!important;}}
   .five2-team-tools{display:flex;flex-wrap:wrap;align-items:end;gap:9px;padding:12px;margin:0 0 12px;border:1px solid var(--line);border-radius:9px;background:var(--soft);}
   .five2-team-tools .field{display:flex;flex-direction:column;gap:4px;min-width:150px;flex:1;}
   .five2-team-tools label{font-size:11px;font-weight:800;color:var(--muted);}
@@ -996,13 +1003,20 @@
         <div class="roster-heading">
           <div>
             <h3 style="margin-bottom:6px;">Escala de Trabalho</h3>
-            <p class="roster-subtitle">Planejamento mensal dos quatro colaboradores, com turnos, folgas e rodízio de domingos.</p>
+            <p class="roster-subtitle">Planejamento mensal dos colaboradores, com turnos, folgas e rodízio de domingos.</p>
+            <button class="btn-primary roster-add-button" type="button" onclick="alternarFormularioNovoColaboradorEscala()">＋ Novo funcionário</button>
           </div>
           <div class="roster-actions">
             <label for="escala-mes">Mês da escala</label>
             <input type="month" id="escala-mes" value="2026-12" onchange="renderEscalaMensal()">
             <button class="btn-secondary" type="button" onclick="imprimirEscalaMensal()">🖨️ Imprimir</button>
           </div>
+        </div>
+        <div class="roster-add-form" id="form-novo-colaborador-escala" hidden>
+          <div class="field"><label for="novo-escala-nome">Nome do colaborador</label><input id="novo-escala-nome" type="text" maxlength="60" placeholder="Ex.: MARCOS"></div>
+          <div class="field"><label for="novo-escala-filial">Filial / empresa</label><input id="novo-escala-filial" type="text" maxlength="80" placeholder="Ex.: SILVERNET TECNOLOGIA"></div>
+          <div class="field"><label for="novo-escala-horario">Horário de trabalho</label><input id="novo-escala-horario" type="text" maxlength="40" placeholder="Ex.: 08:00 – 17:00"></div>
+          <button class="btn-primary" type="button" onclick="adicionarColaboradorEscala()">＋ Adicionar funcionário</button>
         </div>
         <div class="roster-notice">
           <strong>Rodízio de domingo:</strong> Grupo A — 06 e 20/12; Grupo B — 13 e 27/12.
@@ -1893,6 +1907,14 @@
     {nome:'GABRIEL',filial:'SILVERNET TECNOLOGIA',horario:'13:00 – 22:00',grupo:'Grupo B · Qui',dias:Array(13).fill('').concat(['T','T','T','T','Folga','T','Folga','T','T','T','T','FER','T','Folga','T','T','T','T'])},
     {nome:'RENATO',filial:'SILVERNET TECNOLOGIA',horario:'09:00 – 18:00',grupo:'Grupo A · Ter',dias:Array(13).fill('').concat(['M','Folga','M','M','M','Folga','M','M','Folga','M','M','FER','M','Folga','M','Folga','M','M'])}
   ];
+  const KEY_EQUIPE_ESCALA_MENSAL='gestao_integrada_equipe_escala_mensal_v1';
+  function carregarEquipeEscalaMensal(){
+    try{const salva=JSON.parse(localStorage.getItem(KEY_EQUIPE_ESCALA_MENSAL)||'null');return Array.isArray(salva)&&salva.length?salva:JSON.parse(JSON.stringify(escalaDezembro2026));}
+    catch(e){return JSON.parse(JSON.stringify(escalaDezembro2026));}
+  }
+  function salvarEquipeEscalaMensal(){localStorage.setItem(KEY_EQUIPE_ESCALA_MENSAL,JSON.stringify(equipeEscalaMensalAtual));}
+  let equipeEscalaMensalAtual=carregarEquipeEscalaMensal();
+
   const escalaDiasPermitidos = ['','M','T','Folga','FER'];
 
   function carregarEscalasMensais(){
@@ -1901,10 +1923,35 @@
   }
 
   function dadosEscalaDoMes(mes){
-    const salvas = carregarEscalasMensais();
-    if(salvas[mes]) return salvas[mes];
-    if(mes === '2026-12') return JSON.parse(JSON.stringify(escalaDezembro2026));
-    return escalaDezembro2026.map(c=>({...c,dias:[]}));
+    const salvas=carregarEscalasMensais();
+    const registros=salvas[mes]||(mes==='2026-12'?JSON.parse(JSON.stringify(escalaDezembro2026)):escalaDezembro2026.map(c=>({...c,dias:[]})));
+    equipeEscalaMensalAtual=carregarEquipeEscalaMensal();
+    return equipeEscalaMensalAtual.map(c=>{const existente=registros.find(x=>x.nome===c.nome);return existente?{...c,...existente}:{...c,dias:[]};});
+  }
+
+  function alternarFormularioNovoColaboradorEscala(){
+    const form=$('form-novo-colaborador-escala');if(!form)return;
+    form.hidden=!form.hidden;
+    if(!form.hidden)$('novo-escala-nome').focus();
+  }
+
+  function adicionarColaboradorEscala(){
+    const nome=$('novo-escala-nome').value.trim().toUpperCase();
+    const filial=$('novo-escala-filial').value.trim().toUpperCase();
+    const horario=$('novo-escala-horario').value.trim();
+    if(!nome){alert('Informe o nome do colaborador.');$('novo-escala-nome').focus();return;}
+    equipeEscalaMensalAtual=carregarEquipeEscalaMensal();
+    if(equipeEscalaMensalAtual.some(c=>c.nome.toUpperCase()===nome)){alert('Já existe um colaborador com esse nome na escala.');return;}
+    equipeEscalaMensalAtual.push({nome,filial:filial||'NÃO INFORMADA',horario,grupo:'Novo colaborador',dias:[]});
+    salvarEquipeEscalaMensal();
+    const mes=$('escala-mes').value;
+    const todas=carregarEscalasMensais();
+    const atual=todas[mes]||dadosEscalaDoMes(mes);
+    if(!atual.some(c=>c.nome===nome))atual.push({nome,filial:filial||'NÃO INFORMADA',horario,grupo:'Novo colaborador',dias:[]});
+    todas[mes]=atual;localStorage.setItem(KEY_ESCALA_MENSAL,JSON.stringify(todas));
+    $('novo-escala-nome').value='';$('novo-escala-filial').value='';$('novo-escala-horario').value='';
+    $('form-novo-colaborador-escala').hidden=true;
+    renderEscalaMensal();
   }
 
   function salvarEscalaMensal(){
