@@ -188,12 +188,12 @@
   .five2-rule-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 14px;}
   .five2-transition{padding:14px 16px;margin:0 0 14px;border:1px solid var(--line);border-radius:9px;background:var(--soft);color:var(--ink);}
   .five2-transition h4{margin:0 0 10px;font-size:16px;font-weight:900;color:var(--brand);}
-  .five2-transition-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;}
+  .five2-transition-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;}
   .five2-transition-item{padding:10px;border-radius:7px;background:var(--card);border:1px solid var(--line);}
   .five2-transition-item strong{display:block;font-size:13px;font-weight:900;margin-bottom:4px;}
   .five2-transition-item span{display:block;font-size:12px;line-height:1.45;color:var(--muted);font-weight:600;}
   .five2-transition-item.current{border:2px solid #217346;background:rgba(33,115,70,.08);}
-  @media(max-width:700px){.five2-transition-grid{grid-template-columns:1fr;}}
+  @media(max-width:900px){.five2-transition-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}\n  @media(max-width:600px){.five2-transition-grid{grid-template-columns:1fr;}}
   .five2-rule{padding:12px 14px;border:1px solid var(--line);border-left:4px solid #217346;border-radius:8px;background:var(--soft);min-width:0;}
   .five2-rule strong{display:block;font-size:15px;font-weight:900;color:var(--brand);margin-bottom:4px;}
   .five2-rule span{font-size:13px;font-weight:600;color:var(--muted);line-height:1.45;}
@@ -1975,11 +1975,13 @@
     $('escala-5x2-transicao').innerHTML=
       '<h4>REGRAS DA NOVA JORNADA — CLT</h4>'+
       '<div class="five2-transition-grid">'+
-      '<div class="five2-transition-item '+(mes>='2026-12'&&mes<'2027-12'?'current':'')+'"><strong>16/12/2026 a 15/12/2027</strong><span>Máximo de 42 horas semanais e dois descansos remunerados por semana.</span></div>'+
-      '<div class="five2-transition-item '+(mes>='2027-12'?'current':'')+'"><strong>A partir de 16/12/2027</strong><span>Máximo de 40 horas semanais, mantendo os dois descansos remunerados.</span></div>'+
-      '<div class="five2-transition-item"><strong>Garantias gerais</strong><span>Sem redução salarial pela mudança; um descanso deve coincidir preferencialmente com domingo e não se deve ultrapassar seis dias consecutivos de trabalho.</span></div>'+
+      '<div class="five2-transition-item '+(mes>='2026-12'&&mes<'2027-12'?'current':'')+'"><strong>16/12/2026 a 15/12/2027</strong><span>Limite normal de 42 horas por semana e dois descansos semanais remunerados.</span></div>'+
+      '<div class="five2-transition-item '+(mes>='2027-12'?'current':'')+'"><strong>A partir de 16/12/2027</strong><span>Limite normal de 40 horas por semana, mantendo os dois descansos remunerados.</span></div>'+
+      '<div class="five2-transition-item"><strong>Descanso entre jornadas</strong><span>Intervalo mínimo de 11 horas consecutivas entre o fim de uma jornada e o início da próxima.</span></div>'+
+      '<div class="five2-transition-item"><strong>Domingos e sequência</strong><span>Um descanso preferencialmente aos domingos. Não ultrapassar seis dias consecutivos de trabalho; no comércio, descanso dominical ao menos uma vez a cada três semanas.</span></div>'+
       '</div>'+
-      '<p style="margin:10px 0 0;font-size:11px;color:var(--muted);font-weight:600">A aplicação deve respeitar a atividade, os regimes especiais e a convenção ou acordo coletivo aplicável.</p>';
+      '<p style="margin:10px 0 0;font-size:12px;color:var(--ink);font-weight:700">SALÁRIO E CÁLCULO: a mudança não pode reduzir o salário nominal. Para o cálculo do salário-hora, o divisor passa a 210 na fase de 42h e a 200 na fase de 40h.</p>'+
+      '<p style="margin:8px 0 0;font-size:11px;color:var(--muted);font-weight:600">A escala mensal de revezamento deve ser organizada quando houver trabalho aos domingos. Compensações, distribuição diferente dos descansos e jornadas especiais dependem das condições previstas em acordo ou convenção coletiva. Para jornadas superiores a 6 horas, o intervalo para refeição é, em regra, de no mínimo 1 hora, podendo ser reduzido a 30 minutos por negociação coletiva. Confirme o enquadramento da atividade e a norma coletiva da categoria.</p>';
     let head='<tr><th rowspan="2">Colaborador</th><th rowspan="2">Filial</th><th rowspan="2">Horário</th>';
     for(let d=1;d<=total;d++){const w=new Date(ano,m-1,d).getDay();head+='<th class="roster-day '+(w===0?'roster-sunday':'')+'"><small>'+dias[w]+'</small>'+String(d).padStart(2,'0')+'</th>';}
     head+='<th rowspan="2">Dias de trabalho</th><th rowspan="2">Folgas</th></tr>';$('escala-5x2-cabecalho').innerHTML=head;
@@ -1993,7 +1995,7 @@
       semanasDoMes5x2(mes).forEach(w=>{if(!w.completa)return;const arr=c.dias.slice(w.inicio-1,w.fim),f=arr.filter(x=>x==='Folga').length,t=arr.filter(x=>x==='M'||x==='T').length;if(f!==2||t!==5)avisos.push(c.nome+': '+w.inicio+'–'+w.fim+'/'+m+' — '+t+' dia(s) trabalhados e '+f+' folga(s).');});
       return '<tr><td class="roster-employee">'+esc(c.nome)+'</td><td class="roster-branch">'+esc(c.filial)+'</td><td class="roster-hours">'+esc(c.horario||'')+'</td>'+html+'<td><b>'+trabalho+'</b></td><td><b>'+folgas+'</b></td></tr>';
     }).join('');
-    const base='Os descansos podem ser consecutivos ou separados, conforme as regras aplicáveis, sendo um preferencialmente aos domingos. Respeite o intervalo mínimo entre jornadas e as condições da convenção coletiva. Os horários-base de 9 horas de permanência pressupõem 1 hora de intervalo não computado; confirme os intervalos efetivos.';
+    const base='Os descansos semanais devem somar dois períodos remunerados de 24 horas consecutivas. Respeite no mínimo 11 horas entre jornadas. Os horários-base de 9 horas de permanência pressupõem 1 hora de intervalo não computado; confirme os intervalos efetivos e a convenção coletiva.';
     const domingo='Rodízio dominical: comércio em geral, pelo menos 1 domingo de descanso a cada 3 semanas; demais atividades com trabalho aos domingos, pelo menos 1 a cada 4 semanas. Para mulheres, observar o revezamento quinzenal do art. 386 da CLT. Confirme o enquadramento da atividade.';
     $('escala-5x2-alerta').innerHTML=(avisos.length?'<span class="warn">Atenção — revisar semanas completas:</span><br>'+avisos.map(esc).join('<br>'):'<span class="ok">✓ Sem divergências de 5 dias trabalhados e 2 folgas nas semanas completas.</span>')+'<br>'+base+'<br><small>'+domingo+'</small>';
     if(!salvas[mes])salvarEscala5x2();
