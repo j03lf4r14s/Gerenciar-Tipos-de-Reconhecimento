@@ -1981,7 +1981,7 @@
     }catch(e){return baseEscala5x2.map((c,i)=>({...c,id:'base-'+i}));}
   }
   function salvarEquipe5x2(){localStorage.setItem(KEY_EQUIPE_5X2,JSON.stringify(equipe5x2Atual));}
-  let equipe5x2Atual=carregarEquipe5x2();
+  let equipe5x2Atual=[];
   function adicionarColaborador5x2(){
     const nome=$('novo-5x2-nome').value.trim().toUpperCase();
     const filial=$('novo-5x2-filial').value.trim().toUpperCase();
@@ -2011,6 +2011,7 @@
     {nome:'GABRIEL',filial:'SILVERNET TECNOLOGIA',horario:'13:00 – 22:00',turno:'T',folgas:[2,3]},
     {nome:'RENATO',filial:'SILVERNET TECNOLOGIA',horario:'09:00 – 18:00',turno:'M',folgas:[4,5]}
   ];
+  equipe5x2Atual=carregarEquipe5x2();
   let escala5x2Atual=[];
   function carregarDados5x2(){try{return JSON.parse(localStorage.getItem(KEY_ESCALA_5X2)||'{}');}catch(e){return {};}}
   function gerarEscala5x2Padrao(mes){
