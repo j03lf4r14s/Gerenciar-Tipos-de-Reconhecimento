@@ -195,6 +195,13 @@
   .five2-legal-section p{margin:5px 0;}.five2-legal-section ul{margin:6px 0 0;padding-left:18px;}
   .five2-legal-source{font-size:11px!important;color:var(--muted)!important;overflow-wrap:anywhere;}
   @media(max-width:700px){.five2-legal-grid{grid-template-columns:1fr;}}
+  .five2-team-tools{display:flex;flex-wrap:wrap;align-items:end;gap:9px;padding:12px;margin:0 0 12px;border:1px solid var(--line);border-radius:9px;background:var(--soft);}
+  .five2-team-tools .field{display:flex;flex-direction:column;gap:4px;min-width:150px;flex:1;}
+  .five2-team-tools label{font-size:11px;font-weight:800;color:var(--muted);}
+  .five2-team-tools input{width:100%;min-width:0;padding:9px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);}
+  .five2-team-tools button{white-space:nowrap;}
+  .five2-remove{margin-left:5px;padding:4px 7px;border:1px solid #c55;border-radius:5px;background:transparent;color:#c55;font-size:11px;font-weight:800;cursor:pointer;}
+  @media print{body.print-5x2 .five2-team-tools,body.print-5x2 .five2-remove{display:none!important;}}
   .five2-transition{padding:14px 16px;margin:0 0 14px;border:1px solid var(--line);border-radius:9px;background:var(--soft);color:var(--ink);}
   .five2-transition h4{margin:0 0 10px;font-size:16px;font-weight:900;color:var(--brand);}
   .five2-transition-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;}
@@ -1025,6 +1032,13 @@
         <div class="five2-rule-grid" id="escala-5x2-regras"></div>
         <div class="five2-transition" id="escala-5x2-transicao"></div>
         <div class="five2-legal-guide" id="escala-5x2-guia-legal"></div>
+        <div class="five2-team-tools">
+          <div class="field"><label for="novo-5x2-nome">Nome do colaborador</label><input id="novo-5x2-nome" type="text" maxlength="60" placeholder="Ex.: MARCOS"></div>
+          <div class="field"><label for="novo-5x2-filial">Filial / empresa</label><input id="novo-5x2-filial" type="text" maxlength="80" placeholder="Ex.: SILVERNET TECNOLOGIA"></div>
+          <div class="field"><label for="novo-5x2-horario">Horário de trabalho</label><input id="novo-5x2-horario" type="text" maxlength="40" placeholder="Ex.: 08:00 – 17:00"></div>
+          <button class="btn-primary" type="button" onclick="adicionarColaborador5x2()">＋ Adicionar funcionário</button>
+        </div>
+        <p class="roster-footnote">Cadastre quantos colaboradores precisar. Novos nomes ficam disponíveis nos próximos meses; depois, defina M, T, Folga ou FER em cada dia.</p>
         <div class="five2-alert" id="escala-5x2-alerta"></div>
         <div class="table-wrap roster-table-wrap"><table class="roster-table five2-table" id="tabela-escala-5x2"><thead id="escala-5x2-cabecalho"></thead><tbody id="escala-5x2-corpo"></tbody></table></div>
         <div class="roster-legend five2-legend"><span><b class="roster-code code-m">M</b> Manhã</span><span><b class="roster-code code-t">T</b> Tarde</span><span><b class="roster-code code-folga">F</b> Folga semanal</span><span><b class="roster-code code-fer">FER</b> Feriado/empresa fechada (não substitui automaticamente as duas folgas)</span></div>
@@ -1959,6 +1973,38 @@
   // ==========================================
   // NOVA ESCALA 5x2 — armazenamento independente da escala antiga
   const KEY_ESCALA_5X2='gestao_integrada_escala_5x2_v1';
+  const KEY_EQUIPE_5X2='gestao_integrada_equipe_5x2_v1';
+  function carregarEquipe5x2(){
+    try{
+      const salva=JSON.parse(localStorage.getItem(KEY_EQUIPE_5X2)||'null');
+      return Array.isArray(salva)&&salva.length?salva:baseEscala5x2.map((c,i)=>({...c,id:'base-'+i}));
+    }catch(e){return baseEscala5x2.map((c,i)=>({...c,id:'base-'+i}));}
+  }
+  function salvarEquipe5x2(){localStorage.setItem(KEY_EQUIPE_5X2,JSON.stringify(equipe5x2Atual));}
+  let equipe5x2Atual=carregarEquipe5x2();
+  function adicionarColaborador5x2(){
+    const nome=$('novo-5x2-nome').value.trim().toUpperCase();
+    const filial=$('novo-5x2-filial').value.trim().toUpperCase();
+    const horario=$('novo-5x2-horario').value.trim();
+    if(!nome){alert('Informe o nome do colaborador.');$('novo-5x2-nome').focus();return;}
+    if(equipe5x2Atual.some(c=>c.nome.toUpperCase()===nome)){alert('Já existe um colaborador com esse nome.');return;}
+    const novo={id:'colab-'+Date.now(),nome,filial:filial||'NÃO INFORMADA',horario,turno:'M',folgas:[],dias:[]};
+    equipe5x2Atual.push(novo);salvarEquipe5x2();
+    const mes=$('escala-5x2-mes').value,[ano,m]=mes.split('-').map(Number),total=new Date(ano,m,0).getDate();
+    escala5x2Atual.push({...novo,dias:Array(total).fill('')});salvarEscala5x2();
+    $('novo-5x2-nome').value='';$('novo-5x2-filial').value='';$('novo-5x2-horario').value='';
+    renderEscala5x2();
+  }
+  function removerColaborador5x2(indice){
+    const c=equipe5x2Atual[indice];if(!c)return;
+    if(!confirm('Remover '+c.nome+' de todas as escalas 5x2 deste navegador?'))return;
+    equipe5x2Atual=equipe5x2Atual.filter((_,i)=>i!==indice);salvarEquipe5x2();
+    const dados=carregarDados5x2();
+    Object.keys(dados).forEach(mes=>{dados[mes]=dados[mes].filter(x=>x.nome!==c.nome);});
+    localStorage.setItem(KEY_ESCALA_5X2,JSON.stringify(dados));
+    renderEscala5x2();
+  }
+
   const baseEscala5x2=[
     {nome:'JAYNARA',filial:'SILVERNET JB TECNOLOGIA',horario:'13:00 – 22:00',turno:'T',folgas:[0,1]},
     {nome:'HAYANA',filial:'SILVERNET JB TECNOLOGIA',horario:'08:00 – 17:00',turno:'M',folgas:[1,2]},
@@ -1980,8 +2026,13 @@
   }
   function renderEscala5x2(){
     const mes=$('escala-5x2-mes')?.value||'2026-12',[ano,m]=mes.split('-').map(Number),total=new Date(ano,m,0).getDate(),dias=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
-    const salvas=carregarDados5x2();escala5x2Atual=salvas[mes]||gerarEscala5x2Padrao(mes);
-    escala5x2Atual.forEach(c=>{if(!Array.isArray(c.dias))c.dias=[];});
+    const salvas=carregarDados5x2(),mesSalvo=salvas[mes]||gerarEscala5x2Padrao(mes);
+    equipe5x2Atual=carregarEquipe5x2();
+    const [anoMes,mesNum]=mes.split('-').map(Number),diasMes=new Date(anoMes,mesNum,0).getDate();
+    escala5x2Atual=equipe5x2Atual.map(c=>{
+      const existente=mesSalvo.find(x=>x.nome===c.nome);
+      return {...c,...(existente||{}),id:c.id,dias:Array.isArray(existente?.dias)?existente.dias.slice(0,diasMes).concat(Array(Math.max(0,diasMes-existente.dias.length)).fill('')):Array.from({length:diasMes},(_,i)=>c.folgas?.includes(new Date(anoMes,mesNum-1,i+1).getDay())? 'Folga':(c.id&&String(c.id).startsWith('colab-')?'':c.turno))};
+    });
     const marco=mes<'2026-12'?'Regra nova ainda não vigente neste mês':mes==='2026-12'?'Regra 5x2 aplicável a partir de 16/12/2026':mes<'2027-12'?'Até 42 horas semanais (fase de transição)':mes==='2027-12'?'Até 15/12: 42h; a partir de 16/12: 40h semanais':'Até 40 horas semanais (fase definitiva)';
     const faseAtual=mes<'2026-12'?'Antes do início da nova regra':mes<'2027-12'?'Fase vigente: até 42 horas por semana':mes==='2027-12'?'Transição em 16/12/2027: 42h até dia 15 e 40h a partir do dia 16':'Fase vigente: até 40 horas por semana';
     $('escala-5x2-regras').innerHTML=
@@ -2022,7 +2073,7 @@
         html+='<td class="roster-day '+(w===0?'roster-sunday ':'')+(v==='Folga'?'five2-rest':'five2-work')+'"><select aria-label="'+esc(c.nome)+' dia '+d+'" class="'+cls+'" onchange="alterarDia5x2('+idx+','+d+',this.value)"><option value="" '+(!v?'selected':'')+'>—</option><option value="M" '+(v==='M'?'selected':'')+'>M</option><option value="T" '+(v==='T'?'selected':'')+'>T</option><option value="Folga" '+(v==='Folga'?'selected':'')+'>Folga</option><option value="FER" '+(v==='FER'?'selected':'')+'>FER</option></select></td>';
       }
       semanasDoMes5x2(mes).forEach(w=>{if(!w.completa)return;const arr=c.dias.slice(w.inicio-1,w.fim),f=arr.filter(x=>x==='Folga').length,t=arr.filter(x=>x==='M'||x==='T').length;if(f!==2||t!==5)avisos.push(c.nome+': '+w.inicio+'–'+w.fim+'/'+m+' — '+t+' dia(s) trabalhados e '+f+' folga(s).');});
-      return '<tr><td class="roster-employee">'+esc(c.nome)+'</td><td class="roster-branch">'+esc(c.filial)+'</td><td class="roster-hours">'+esc(c.horario||'')+'</td>'+html+'<td><b>'+trabalho+'</b></td><td><b>'+folgas+'</b></td></tr>';
+      return '<tr><td class="roster-employee">'+esc(c.nome)+'<button class="five2-remove" type="button" title="Remover colaborador" onclick="removerColaborador5x2('+idx+')">Remover</button></td><td class="roster-branch">'+esc(c.filial)+'</td><td class="roster-hours">'+esc(c.horario||'—')+'</td>'+html+'<td><b>'+trabalho+'</b></td><td><b>'+folgas+'</b></td></tr>';
     }).join('');
     const base='Os descansos semanais devem somar dois períodos remunerados de 24 horas consecutivas. Respeite no mínimo 11 horas entre jornadas. Os horários-base de 9 horas de permanência pressupõem 1 hora de intervalo não computado; confirme os intervalos efetivos e a convenção coletiva.';
     const domingo='Rodízio dominical: comércio em geral, pelo menos 1 domingo de descanso a cada 3 semanas; demais atividades com trabalho aos domingos, pelo menos 1 a cada 4 semanas. Para mulheres, observar o revezamento quinzenal do art. 386 da CLT. Confirme o enquadramento da atividade.';
