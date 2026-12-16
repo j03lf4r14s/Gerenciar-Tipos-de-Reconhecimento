@@ -197,6 +197,7 @@
   @media(max-width:600px){.five2-rule-grid{grid-template-columns:1fr 1fr;}.five2-rule{padding:8px;}}
   @media print{
     body.print-5x2 .monthly-roster-card{display:none!important;}
+    body.print-5x2 #tab-escala>.five2-roster-card{display:block!important;}
     body.print-5x2 .five2-roster-card{display:block!important;width:100%!important;max-width:none!important;box-sizing:border-box!important;box-shadow:none!important;border:0!important;border-radius:0!important;padding:0!important;margin:0!important;background:#fff!important;overflow:visible!important;break-inside:avoid!important;}
     body.print-5x2 .five2-roster-card .roster-heading{display:block!important;margin:0 0 10px!important;padding:0 0 8px!important;border-bottom:2px solid #217346!important;}
     body.print-5x2 .five2-roster-card .roster-heading h3{font-size:18px!important;color:#217346!important;}
@@ -1945,7 +1946,7 @@
     const mes=$('escala-5x2-mes')?.value||'2026-12',[ano,m]=mes.split('-').map(Number),total=new Date(ano,m,0).getDate(),dias=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
     const salvas=carregarDados5x2();escala5x2Atual=salvas[mes]||gerarEscala5x2Padrao(mes);
     escala5x2Atual.forEach(c=>{if(!Array.isArray(c.dias))c.dias=[];});
-    const marco=mes==='2026-12'?'Regra 5x2 aplicável a partir de 16/12/2026':mes<'2027-12'?'Até 42 horas semanais (fase de transição)':'Até 40 horas semanais (fase definitiva)';
+    const marco=mes<'2026-12'?'Regra nova ainda não vigente neste mês':mes==='2026-12'?'Regra 5x2 aplicável a partir de 16/12/2026':mes<'2027-12'?'Até 42 horas semanais (fase de transição)':mes==='2027-12'?'Até 15/12: 42h; a partir de 16/12: 40h semanais':'Até 40 horas semanais (fase definitiva)';
     $('escala-5x2-regras').innerHTML=
       '<div class="five2-rule"><strong>5 dias de trabalho</strong><span>Modelo semanal com até cinco dias trabalhados.</span></div>'+
       '<div class="five2-rule"><strong>2 descansos</strong><span>Dois repousos semanais remunerados de 24 horas consecutivas cada.</span></div>'+
