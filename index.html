@@ -570,9 +570,66 @@
     [data-theme="dark"] .sidebar{background:rgba(10,25,43,.88)!important;}
   }
 
+
+  /* ===== BLOQUEIO LOCAL POR SENHA (PROTEÇÃO BÁSICA) ===== */
+  #auth-gate{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(circle at 20% 15%,rgba(93,143,181,.25),transparent 35%),radial-gradient(circle at 85% 85%,rgba(111,128,181,.22),transparent 32%),rgba(12,22,35,.78);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);}
+  #auth-gate[hidden]{display:none!important;}
+  .auth-card{width:min(420px,100%);padding:32px;border:1px solid rgba(255,255,255,.35);border-radius:22px;background:rgba(255,255,255,.94);box-shadow:0 25px 80px rgba(0,0,0,.28);color:#263445;text-align:center;}
+  [data-theme="dark"] .auth-card{background:rgba(18,29,45,.96);border-color:rgba(255,255,255,.14);color:#e2e8f0;}
+  .auth-mark{width:62px;height:62px;margin:0 auto 17px;border-radius:19px;display:grid;place-items:center;background:linear-gradient(135deg,#607b91,#8ca7bd);color:white;font-size:28px;box-shadow:0 9px 25px rgba(75,105,132,.25);}
+  .auth-card h2{font-size:22px;margin-bottom:8px;color:inherit;}
+  .auth-card p{font-size:13px;line-height:1.55;color:#718096;margin-bottom:20px;}
+  [data-theme="dark"] .auth-card p{color:#aab8c8;}
+  .auth-field{text-align:left;margin:14px 0;}
+  .auth-field label{display:block;font-size:12px;font-weight:700;margin-bottom:7px;color:#64778a;}
+  [data-theme="dark"] .auth-field label{color:#bdc9d7;}
+  .auth-input-wrap{display:flex;gap:7px;}
+  .auth-input-wrap input{width:100%;min-width:0;padding:13px;border-radius:10px;background:#fff;color:#263445;border:1px solid #dce4eb;}
+  [data-theme="dark"] .auth-input-wrap input{background:#101b2a;color:#e2e8f0;border-color:#3b4b60;}
+  .auth-input-wrap button{padding:0 12px;background:#edf2f6;color:#526b80;border:1px solid #dce4eb;}
+  .auth-submit{width:100%;padding:13px;margin-top:8px;background:linear-gradient(135deg,#526f88,#7894aa);color:#fff;font-size:14px;}
+  .auth-link{border:0;background:none;color:#607b91;text-decoration:underline;padding:12px 8px 0;font-size:12px;}
+  .auth-error{min-height:18px;margin-top:10px;color:#bd5555;font-size:12px;font-weight:600;}
+  .auth-note{font-size:11px!important;margin:15px 0 0!important;color:#8794a2!important;}
+  .btn-lock{background:rgba(96,123,145,.12);color:#526b80;border:1px solid rgba(96,123,145,.2);padding:9px 12px;}
+  .btn-lock:hover{background:rgba(96,123,145,.2);}
+  [data-theme="dark"] .btn-lock{color:#d5e1ed;background:rgba(125,158,188,.14);border-color:rgba(160,190,220,.2);}
+  @media(max-width:520px){.auth-card{padding:25px 20px;}.btn-lock{font-size:11px;padding:8px;}}
+
 </style>
 </head>
 <body>
+
+<!-- BLOQUEIO DE ACESSO -->
+<div id="auth-gate">
+  <div class="auth-card">
+    <div class="auth-mark">⌑</div>
+    <h2 id="auth-title">Acesso protegido</h2>
+    <p id="auth-description">Digite sua senha para acessar o Sistema de Gestão Integrado.</p>
+    <form id="auth-form" onsubmit="processarAcesso(event)">
+      <div class="auth-field" id="auth-password-group">
+        <label for="auth-password" id="auth-password-label">Senha</label>
+        <div class="auth-input-wrap">
+          <input id="auth-password" type="password" autocomplete="current-password" placeholder="Digite sua senha" required>
+          <button type="button" onclick="alternarVisibilidadeSenha('auth-password',this)" aria-label="Mostrar senha">◉</button>
+        </div>
+      </div>
+      <div class="auth-field" id="auth-code-group" hidden>
+        <label for="auth-code">Código de recuperação</label>
+        <div class="auth-input-wrap"><input id="auth-code" type="password" inputmode="numeric" placeholder="Código de recuperação"><button type="button" onclick="alternarVisibilidadeSenha('auth-code',this)">◉</button></div>
+      </div>
+      <div class="auth-field" id="auth-confirm-group" hidden>
+        <label for="auth-confirm">Confirme a nova senha</label>
+        <div class="auth-input-wrap"><input id="auth-confirm" type="password" autocomplete="new-password" placeholder="Digite novamente a senha"><button type="button" onclick="alternarVisibilidadeSenha('auth-confirm',this)">◉</button></div>
+      </div>
+      <button class="auth-submit" id="auth-submit" type="submit">Entrar no sistema</button>
+      <div class="auth-error" id="auth-error" role="alert"></div>
+    </form>
+    <button class="auth-link" id="auth-recovery" type="button" onclick="mostrarRecuperacao()">Esqueci minha senha</button>
+    <button class="auth-link" id="auth-back" type="button" onclick="mostrarTelaAcesso()" hidden>Voltar</button>
+    <p class="auth-note">A proteção é local neste navegador e neste dispositivo.</p>
+  </div>
+</div>
 
 <div class="overlay" id="overlay" onclick="toggleMenu(false)"></div>
 
@@ -621,6 +678,7 @@
       <h2 id="page-title">Dashboard de Ordens</h2>
     </div>
     <div style="font-size:14px; font-weight:500; color:var(--muted); display:flex; align-items:center; gap:8px;">
+      <button class="btn-lock" type="button" onclick="bloquearSistema()" title="Bloquear o sistema">🔒 Bloquear</button>
       <div style="width:32px; height:32px; border-radius:50%; background:var(--brand); color:white; display:flex; align-items:center; justify-content:center; font-weight:bold;">G</div>
       Gestor
     </div>
