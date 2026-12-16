@@ -114,7 +114,10 @@
   .roster-table th{position:sticky;top:0;z-index:2;background:var(--soft);font-size:10px;}
   .roster-table .roster-employee{text-align:left;min-width:105px;font-weight:800;color:var(--brand);}
   .roster-table .roster-branch{text-align:left;min-width:145px;white-space:normal;}
-  .roster-table .roster-hours{min-width:100px;white-space:nowrap;}
+  .roster-table .roster-hours{min-width:135px;white-space:nowrap;}
+  .roster-time-input{width:128px;min-width:0;padding:6px 7px!important;font-size:11px!important;text-align:center;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);}
+  .roster-time-input:focus{outline:2px solid var(--brand);outline-offset:1px;}
+  @media print{.roster-time-input{width:100%!important;padding:0!important;border:0!important;box-shadow:none!important;background:transparent!important;color:#111!important;font-size:7px!important;}}
   .roster-table .roster-group{min-width:100px;white-space:normal;}
   .roster-table .roster-day{min-width:43px;}
   .roster-table .roster-day small{display:block;font-size:9px;color:var(--muted);font-weight:600;margin-bottom:2px;}
@@ -1743,7 +1746,7 @@
         const semana = new Date(ano,numeroMes-1,dia).getDay();
         celulas += '<td class="roster-day '+(semana===0?'roster-sunday':'')+'"><select aria-label="'+esc(colab.nome)+' dia '+dia+'" onchange="alterarDiaEscala('+indice+','+dia+',this.value)" class="'+classe+'"><option value="" '+(!valor?'selected':'')+'>—</option>'+escalaDiasPermitidos.slice(1).map(op=>'<option value="'+op+'" '+(valor===op?'selected':'')+'>'+op+'</option>').join('')+'</select></td>';
       }
-      return '<tr><td class="roster-employee">'+esc(colab.nome)+'</td><td class="roster-branch">'+esc(colab.filial)+'</td><td class="roster-hours">'+esc(colab.horario)+'</td><td class="roster-group">'+esc(colab.grupo)+'</td>'+celulas+'</tr>';
+      return '<tr><td class="roster-employee">'+esc(colab.nome)+'</td><td class="roster-branch">'+esc(colab.filial)+'</td><td class="roster-hours"><input class="roster-time-input" type="text" aria-label="Horário de '+esc(colab.nome)+'" value="'+esc(colab.horario || '')+'" placeholder="08:00 – 17:00" onchange="alterarHorarioEscala('+indice+',this.value)" onkeydown="if(event.key===\'Enter\')this.blur()"></td><td class="roster-group">'+esc(colab.grupo)+'</td>'+celulas+'</tr>';
     }).join('');
     const dataMes = new Date(ano,numeroMes-1,1).toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
     const titulo = $('tabela-escala-mensal');
@@ -1752,6 +1755,12 @@
     if(aviso) aviso.innerHTML = mes==='2026-12'
       ? '<strong>Rodízio de domingo:</strong> Grupo A — 06 e 20/12; Grupo B — 13 e 27/12.<span>Os dias 01 a 13 estão sem preenchimento porque a escala enviada contém os registros a partir do dia 14.</span>'
       : '<strong>Escala mensal:</strong> '+dataMes+'.<span>Preencha os turnos e folgas selecionando uma opção em cada dia. As alterações são salvas automaticamente neste navegador.</span>';
+  }
+
+  function alterarHorarioEscala(indice,valor){
+    if(!escalaMensalAtual[indice]) return;
+    escalaMensalAtual[indice].horario = String(valor || '').trim();
+    salvarEscalaMensal();
   }
 
   function alterarDiaEscala(indice,dia,valor){
