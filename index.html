@@ -304,27 +304,27 @@
   .monthly-roster-card .roster-actions button{padding:8px 12px;font-size:12px;}
   .monthly-roster-card .roster-notice{padding:9px 11px;margin-bottom:10px;font-size:11px;gap:3px;}
   .monthly-roster-card .roster-table-wrap{width:100%;max-width:100%;overflow-x:auto;overflow-y:hidden;border-radius:8px;}
-  .monthly-roster-card .roster-table{width:100%;min-width:1320px;table-layout:fixed;font-size:9px;border-collapse:collapse;}
+  .monthly-roster-card .roster-table{width:100%;min-width:0;table-layout:fixed;font-size:9px;border-collapse:collapse;}
   .monthly-roster-card .roster-table th,
   .monthly-roster-card .roster-table td{padding:4px 2px;font-size:9px;line-height:1.2;overflow:hidden;}
   .monthly-roster-card .roster-table th{font-size:8px;}
+  /* As três colunas fixas usam proporções; os dias dividem automaticamente o espaço restante. */
   .monthly-roster-card .roster-table th:nth-child(1),
-  .monthly-roster-card .roster-table td:nth-child(1){width:120px;min-width:120px;}
+  .monthly-roster-card .roster-table td:nth-child(1){width:9%;}
   .monthly-roster-card .roster-table th:nth-child(2),
-  .monthly-roster-card .roster-table td:nth-child(2){width:130px;min-width:130px;}
-  .monthly-roster-card .roster-table .roster-actions-col{width:66px;min-width:66px;}
-  .monthly-roster-card .roster-table .roster-employee{min-width:120px;white-space:normal;font-size:9px;overflow-wrap:anywhere;}
-  .monthly-roster-card .roster-table .roster-hours{min-width:130px;white-space:normal;}
+  .monthly-roster-card .roster-table td:nth-child(2){width:10%;}
+  .monthly-roster-card .roster-table .roster-actions-col{width:5%;}
+  .monthly-roster-card .roster-table .roster-employee{white-space:normal;font-size:9px;overflow-wrap:anywhere;}
+  .monthly-roster-card .roster-table .roster-hours{white-space:normal;}
   .monthly-roster-card .roster-time-input{width:100%;max-width:100%;box-sizing:border-box;padding:4px 3px!important;font-size:9px!important;}
-  .monthly-roster-card .roster-table .roster-day{width:32px;min-width:32px;padding:3px 1px;}
+  .monthly-roster-card .roster-table .roster-day{width:auto;min-width:0;padding:3px 1px;}
   .monthly-roster-card .roster-table .roster-day small{display:block;font-size:8px;font-weight:800;letter-spacing:0;margin-bottom:2px;white-space:nowrap;}
   .monthly-roster-card .roster-table select{width:100%;min-width:0;box-sizing:border-box;padding:4px 0;font-size:8px;border-radius:4px;}
   .monthly-roster-card .roster-legend{gap:7px 13px;margin-top:10px;font-size:10px;}
   .monthly-roster-card .roster-code{min-width:22px;padding:3px 5px;font-size:9px;}
   .monthly-roster-card .roster-footnote{margin-top:8px;font-size:10px;}
   @media screen and (max-width:1100px){
-    .monthly-roster-card .roster-table{min-width:920px;}
-    .monthly-roster-card .roster-table .roster-day{width:22px;}
+    .monthly-roster-card .roster-table{min-width:1050px;}
     .monthly-roster-card .roster-table th,.monthly-roster-card .roster-table td{padding:3px 1px;}
   }
   @media screen and (max-width:650px){
