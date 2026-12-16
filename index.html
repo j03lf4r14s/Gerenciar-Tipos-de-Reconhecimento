@@ -181,6 +181,40 @@
     .roster-code.code-fer{color:#a33d3d!important;}
   }
 
+  /* NOVA ESCALA 5x2 — módulo independente */
+  .five2-roster-card{width:100%;max-width:100%;min-width:0;margin-top:18px;overflow:hidden;}
+  .five2-roster-card .roster-heading h3{color:#217346;}
+  .five2-rule-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:0 0 12px;}
+  .five2-rule{padding:10px 12px;border:1px solid var(--line);border-left:3px solid #217346;border-radius:8px;background:var(--soft);min-width:0;}
+  .five2-rule strong{display:block;font-size:12px;color:var(--brand);margin-bottom:3px;}
+  .five2-rule span{font-size:11px;color:var(--muted);line-height:1.4;}
+  .five2-alert{padding:10px 12px;margin:0 0 12px;border:1px solid var(--line);border-radius:8px;background:var(--soft);font-size:12px;line-height:1.5;color:var(--ink);}
+  .five2-alert .ok{color:#16834d;font-weight:800;}.five2-alert .warn{color:#b7791f;font-weight:800;}
+  .five2-table{min-width:1250px!important;}.five2-table select{min-width:38px;}
+  .five2-table select.status-folga{background:rgba(185,138,85,.2);color:#8a5a16;font-weight:800;}
+  .five2-table td.five2-rest{background:rgba(185,138,85,.12);}.five2-table td.five2-work{background:rgba(16,185,129,.06);}
+  @media(max-width:900px){.five2-rule-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
+  @media(max-width:600px){.five2-rule-grid{grid-template-columns:1fr 1fr;}.five2-rule{padding:8px;}}
+  @media print{
+    body.print-5x2 .monthly-roster-card{display:none!important;}
+    body.print-5x2 .five2-roster-card{display:block!important;width:100%!important;max-width:none!important;box-sizing:border-box!important;box-shadow:none!important;border:0!important;border-radius:0!important;padding:0!important;margin:0!important;background:#fff!important;overflow:visible!important;break-inside:avoid!important;}
+    body.print-5x2 .five2-roster-card .roster-heading{display:block!important;margin:0 0 10px!important;padding:0 0 8px!important;border-bottom:2px solid #217346!important;}
+    body.print-5x2 .five2-roster-card .roster-heading h3{font-size:18px!important;color:#217346!important;}
+    body.print-5x2 .five2-rule-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px!important;}
+    body.print-5x2 .five2-rule{padding:7px!important;border:1px solid #b9cbbd!important;border-left:3px solid #217346!important;background:#f1f6f2!important;}
+    body.print-5x2 .five2-rule strong{font-size:9px!important;color:#185c38!important;}
+    body.print-5x2 .five2-rule span{font-size:8px!important;color:#33483a!important;}
+    body.print-5x2 .five2-alert{font-size:8px!important;padding:6px!important;background:#f5f7f5!important;color:#26382c!important;}
+    body.print-5x2 .five2-table{min-width:0!important;width:100%!important;table-layout:fixed!important;font-size:8px!important;border-collapse:collapse!important;}
+    body.print-5x2 .five2-table th,body.print-5x2 .five2-table td{padding:6px 2px!important;border:1px solid #aebdb3!important;color:#202a35!important;background:#fff!important;font-size:8px!important;}
+    body.print-5x2 .five2-table th{background:#217346!important;color:#fff!important;}
+    body.print-5x2 .five2-table th small{color:#e5f2e9!important;}
+    body.print-5x2 .five2-table tbody tr:nth-child(even) td{background:#f1f6f2!important;}
+    body.print-5x2 .five2-table td.five2-rest{background:#f8ecd9!important;}
+    body.print-5x2 .five2-table select{appearance:none!important;border:0!important;background:transparent!important;color:#202a35!important;font-size:8px!important;font-weight:700!important;padding:0!important;text-align:center!important;text-align-last:center!important;}
+    body.print-5x2 .five2-legend{display:flex!important;gap:10px!important;padding:7px!important;border:1px solid #c7d4ca!important;background:#f4f7f4!important;color:#33483a!important;font-size:8px!important;}
+    body.print-5x2 .five2-roster-card .roster-footnote{font-size:8px!important;color:#536273!important;}
+  }
   /* AJUSTE RESPONSIVO DA ESCALA MENSAL */
   .monthly-roster-card{width:100%;max-width:100%;min-width:0;padding:16px 18px;overflow:hidden;}
   .monthly-roster-card .roster-heading{align-items:center;gap:12px;margin-bottom:12px;}
@@ -945,6 +979,19 @@
           <span><b class="roster-code code-fer">FER</b> Empresa fechada (Natal)</span>
         </div>
         <p class="roster-footnote">Clique em qualquer dia para alterar a situação. As alterações ficam salvas neste navegador.</p>
+      </div>
+
+      <!-- MÓDULO INDEPENDENTE: NOVA ESCALA 5x2 -->
+      <div class="card five2-roster-card">
+        <div class="roster-heading">
+          <div><h3>Nova Escala de Trabalho — 5x2</h3><p class="roster-subtitle">Planejamento separado da escala anterior: cinco dias de trabalho e dois dias de descanso por semana.</p></div>
+          <div class="roster-actions"><div><label for="escala-5x2-mes">Mês da escala 5x2</label><input type="month" id="escala-5x2-mes" value="2026-12" onchange="renderEscala5x2()"></div><button class="btn-secondary" type="button" onclick="imprimirEscala5x2()">🖨️ Imprimir 5x2 / PDF</button></div>
+        </div>
+        <div class="five2-rule-grid" id="escala-5x2-regras"></div>
+        <div class="five2-alert" id="escala-5x2-alerta"></div>
+        <div class="table-wrap roster-table-wrap"><table class="roster-table five2-table" id="tabela-escala-5x2"><thead id="escala-5x2-cabecalho"></thead><tbody id="escala-5x2-corpo"></tbody></table></div>
+        <div class="roster-legend five2-legend"><span><b class="roster-code code-m">M</b> Manhã</span><span><b class="roster-code code-t">T</b> Tarde</span><span><b class="roster-code code-folga">F</b> Folga semanal</span><span><b class="roster-code code-fer">FER</b> Feriado/empresa fechada (não substitui automaticamente as duas folgas)</span></div>
+        <p class="roster-footnote">Edite os dias diretamente na tabela. Os dados são salvos separadamente neste navegador e não alteram a escala anterior.</p>
       </div>
     </section>
 
@@ -1868,10 +1915,64 @@
 
   function imprimirEscalaMensal(){
     renderEscalaMensal();
+    renderEscala5x2();
     window.print();
   }
 
   // ==========================================
+  // NOVA ESCALA 5x2 — armazenamento independente da escala antiga
+  const KEY_ESCALA_5X2='gestao_integrada_escala_5x2_v1';
+  const baseEscala5x2=[
+    {nome:'JAYNARA',filial:'SILVERNET JB TECNOLOGIA',horario:'13:00 – 22:00',turno:'T',folgas:[0,1]},
+    {nome:'HAYANA',filial:'SILVERNET JB TECNOLOGIA',horario:'08:00 – 17:00',turno:'M',folgas:[1,2]},
+    {nome:'GABRIEL',filial:'SILVERNET TECNOLOGIA',horario:'13:00 – 22:00',turno:'T',folgas:[2,3]},
+    {nome:'RENATO',filial:'SILVERNET TECNOLOGIA',horario:'09:00 – 18:00',turno:'M',folgas:[4,5]}
+  ];
+  let escala5x2Atual=[];
+  function carregarDados5x2(){try{return JSON.parse(localStorage.getItem(KEY_ESCALA_5X2)||'{}');}catch(e){return {};}}
+  function gerarEscala5x2Padrao(mes){
+    const [ano,m]=mes.split('-').map(Number),total=new Date(ano,m,0).getDate();
+    return baseEscala5x2.map(c=>({...c,folgas:[...c.folgas],dias:Array.from({length:total},(_,i)=>c.folgas.includes(new Date(ano,m-1,i+1).getDay())?'Folga':c.turno)}));
+  }
+  function salvarEscala5x2(){const mes=$('escala-5x2-mes')?.value;if(!mes)return;const d=carregarDados5x2();d[mes]=escala5x2Atual;localStorage.setItem(KEY_ESCALA_5X2,JSON.stringify(d));}
+  function semanasDoMes5x2(mes){
+    const [ano,m]=mes.split('-').map(Number),total=new Date(ano,m,0).getDate(),semanas=[];
+    let dia=1;
+    while(dia<=total){const dow=new Date(ano,m-1,dia).getDay(),inicio=dia-(dow===0?6:dow-1),fim=Math.min(total,inicio+6);semanas.push({inicio:Math.max(1,inicio),fim,completa:inicio>=1&&fim-inicio===6});dia=fim+1;}
+    return semanas;
+  }
+  function renderEscala5x2(){
+    const mes=$('escala-5x2-mes')?.value||'2026-12',[ano,m]=mes.split('-').map(Number),total=new Date(ano,m,0).getDate(),dias=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+    const salvas=carregarDados5x2();escala5x2Atual=salvas[mes]||gerarEscala5x2Padrao(mes);
+    escala5x2Atual.forEach(c=>{if(!Array.isArray(c.dias))c.dias=[];});
+    const marco=mes==='2026-12'?'Regra 5x2 aplicável a partir de 16/12/2026':mes<'2027-12'?'Até 42 horas semanais (fase de transição)':'Até 40 horas semanais (fase definitiva)';
+    $('escala-5x2-regras').innerHTML=
+      '<div class="five2-rule"><strong>5 dias de trabalho</strong><span>Modelo semanal com até cinco dias trabalhados.</span></div>'+
+      '<div class="five2-rule"><strong>2 descansos</strong><span>Dois repousos semanais remunerados de 24 horas consecutivas cada.</span></div>'+
+      '<div class="five2-rule"><strong>Jornada diária</strong><span>Limite normal de 8 horas por dia; intervalo não computado na jornada.</span></div>'+
+      '<div class="five2-rule"><strong>Limite semanal</strong><span>'+marco+'.</span></div>';
+    let head='<tr><th rowspan="2">Colaborador</th><th rowspan="2">Filial</th><th rowspan="2">Horário</th>';
+    for(let d=1;d<=total;d++){const w=new Date(ano,m-1,d).getDay();head+='<th class="roster-day '+(w===0?'roster-sunday':'')+'"><small>'+dias[w]+'</small>'+String(d).padStart(2,'0')+'</th>';}
+    head+='<th rowspan="2">Dias de trabalho</th><th rowspan="2">Folgas</th></tr>';$('escala-5x2-cabecalho').innerHTML=head;
+    let avisos=[];
+    $('escala-5x2-corpo').innerHTML=escala5x2Atual.map((c,idx)=>{
+      let trabalho=0,folgas=0,html='';
+      for(let d=1;d<=total;d++){const v=c.dias[d-1]||'',w=new Date(ano,m-1,d).getDay();if(v==='M'||v==='T')trabalho++;if(v==='Folga')folgas++;
+        const cls=v==='Folga'?'status-folga':v==='M'?'status-m':v==='T'?'status-t':v==='FER'?'status-fer':'';
+        html+='<td class="roster-day '+(w===0?'roster-sunday ':'')+(v==='Folga'?'five2-rest':'five2-work')+'"><select aria-label="'+esc(c.nome)+' dia '+d+'" class="'+cls+'" onchange="alterarDia5x2('+idx+','+d+',this.value)"><option value="" '+(!v?'selected':'')+'>—</option><option value="M" '+(v==='M'?'selected':'')+'>M</option><option value="T" '+(v==='T'?'selected':'')+'>T</option><option value="Folga" '+(v==='Folga'?'selected':'')+'>Folga</option><option value="FER" '+(v==='FER'?'selected':'')+'>FER</option></select></td>';
+      }
+      semanasDoMes5x2(mes).forEach(w=>{if(!w.completa)return;const arr=c.dias.slice(w.inicio-1,w.fim),f=arr.filter(x=>x==='Folga').length,t=arr.filter(x=>x==='M'||x==='T').length;if(f!==2||t!==5)avisos.push(c.nome+': '+w.inicio+'–'+w.fim+'/'+m+' — '+t+' dia(s) trabalhados e '+f+' folga(s).');});
+      return '<tr><td class="roster-employee">'+esc(c.nome)+'</td><td class="roster-branch">'+esc(c.filial)+'</td><td class="roster-hours">'+esc(c.horario||'')+'</td>'+html+'<td><b>'+trabalho+'</b></td><td><b>'+folgas+'</b></td></tr>';
+    }).join('');
+    const base='As folgas podem ser seguidas ou separadas; uma deve coincidir preferencialmente com domingo. Respeite também 11 horas entre jornadas. Os horários-base de 9 horas de permanência pressupõem 1 hora de intervalo não computado; confirme os intervalos efetivos e a convenção coletiva.';
+    const domingo='Rodízio dominical: comércio em geral, pelo menos 1 domingo de descanso a cada 3 semanas; demais atividades com trabalho aos domingos, pelo menos 1 a cada 4 semanas. Para mulheres, observar o revezamento quinzenal do art. 386 da CLT. Confirme o enquadramento da atividade.';
+    $('escala-5x2-alerta').innerHTML=(avisos.length?'<span class="warn">Atenção — revisar semanas completas:</span><br>'+avisos.map(esc).join('<br>'):'<span class="ok">✓ Sem divergências de 5 dias trabalhados e 2 folgas nas semanas completas.</span>')+'<br>'+base+'<br><small>'+domingo+'</small>';
+    if(!salvas[mes])salvarEscala5x2();
+  }
+  function alterarDia5x2(i,d,v){if(!escala5x2Atual[i])return;escala5x2Atual[i].dias[d-1]=v;salvarEscala5x2();renderEscala5x2();}
+  function imprimirEscala5x2(){renderEscala5x2();document.body.classList.add('print-5x2');window.print();setTimeout(()=>document.body.classList.remove('print-5x2'),1500);}
+  window.addEventListener('afterprint',()=>document.body.classList.remove('print-5x2'));
+
   // BLOQUEIO LOCAL DE ACESSO
   // ==========================================
   const AUTH_KEY = 'gestao_integrada_senha_hash_v1';
