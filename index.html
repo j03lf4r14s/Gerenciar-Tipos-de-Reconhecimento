@@ -114,7 +114,10 @@
   .roster-table th{position:sticky;top:0;z-index:2;background:var(--soft);font-size:10px;}
   .roster-table .roster-employee{text-align:left;min-width:105px;font-weight:800;color:var(--brand);}
   .roster-table .roster-branch{text-align:left;min-width:145px;white-space:normal;}
-  .roster-table .roster-hours{min-width:135px;white-space:nowrap;}
+   .roster-table .roster-hours{min-width:135px;white-space:nowrap;}
+  .roster-table .roster-actions-col{min-width:66px;width:66px;}
+  .roster-delete-button{padding:5px 8px;border:1px solid rgba(190,65,65,.35);border-radius:6px;background:rgba(190,65,65,.10);color:#c65353;font-size:10px;font-weight:800;cursor:pointer;}
+  .roster-delete-button:hover{background:rgba(190,65,65,.20);}
   .roster-time-input{width:128px;min-width:0;padding:6px 7px!important;font-size:11px!important;text-align:center;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);}
   .roster-time-input:focus{outline:2px solid var(--brand);outline-offset:1px;}
   @media print{.roster-time-input{width:100%!important;padding:0!important;border:0!important;box-shadow:none!important;background:transparent!important;color:#111!important;font-size:7px!important;}}
@@ -163,9 +166,10 @@
     .roster-table th,.roster-table td{box-sizing:border-box!important;padding:7px 3px!important;border:1px solid #aebdb3!important;text-align:center!important;vertical-align:middle!important;color:#202a35!important;background:#fff!important;line-height:1.15!important;}
     .roster-table th{background:#217346!important;color:#fff!important;font-size:9px!important;font-weight:700!important;height:34px!important;}
     .roster-table th small{display:block!important;color:#e5f2e9!important;font-size:9px!important;margin-bottom:3px!important;}
-    .roster-table th:nth-child(-n+4){background:#185c38!important;}
+     .roster-table th:nth-child(-n+3){background:#185c38!important;}
+     .roster-table .roster-actions-col{display:none!important;}
     .roster-table td.roster-employee{font-weight:700!important;text-align:left!important;padding-left:4px!important;}
-    .roster-table td.roster-branch,.roster-table td.roster-group{font-size:8px!important;overflow-wrap:anywhere!important;}
+    
     .roster-table td.roster-hours{font-size:9px!important;white-space:nowrap!important;}
     .roster-table tbody tr:nth-child(even) td{background:#f1f6f2!important;}
     .roster-table td.roster-sunday,.roster-table th.roster-sunday{background:#e4eee7!important;color:#174d31!important;}
@@ -225,7 +229,7 @@
   .roster-add-form .field{display:flex;flex:1;flex-direction:column;gap:5px;min-width:180px;}
   .roster-add-form label{font-size:12px;font-weight:800;color:var(--ink);}
   .roster-add-form input{width:100%;padding:10px;border:1px solid var(--line);border-radius:7px;background:var(--card);color:var(--ink);}
-  @media print{body.print-monthly-roster .roster-add-button,body.print-monthly-roster .roster-add-form{display:none!important;}}
+  @media print{body.print-monthly-roster .roster-add-button,body.print-monthly-roster .roster-add-form,body.print-monthly-roster .roster-actions-col{display:none!important;}}
   .five2-team-tools{display:flex;flex-wrap:wrap;align-items:end;gap:9px;padding:12px;margin:0 0 12px;border:1px solid var(--line);border-radius:9px;background:var(--soft);}
   .five2-team-tools .field{display:flex;flex-direction:column;gap:4px;min-width:150px;flex:1;}
   .five2-team-tools label{font-size:11px;font-weight:800;color:var(--muted);}
@@ -1038,7 +1042,6 @@
         </div>
         <div class="roster-add-form" id="form-novo-colaborador-escala" hidden>
           <div class="field"><label for="novo-escala-nome">Nome do colaborador</label><input id="novo-escala-nome" type="text" maxlength="60" placeholder="Ex.: MARCOS"></div>
-          <div class="field"><label for="novo-escala-filial">Filial / empresa</label><input id="novo-escala-filial" type="text" maxlength="80" placeholder="Ex.: SILVERNET TECNOLOGIA"></div>
           <div class="field"><label for="novo-escala-horario">Horário de trabalho</label><input id="novo-escala-horario" type="text" maxlength="40" placeholder="Ex.: 08:00 – 17:00"></div>
           <button class="btn-primary" type="button" onclick="adicionarColaboradorEscala()">＋ Adicionar funcionário</button>
         </div>
@@ -1942,7 +1945,7 @@
   ];
   const KEY_EQUIPE_ESCALA_MENSAL='gestao_integrada_equipe_escala_mensal_v1';
   function carregarEquipeEscalaMensal(){
-    try{const salva=JSON.parse(localStorage.getItem(KEY_EQUIPE_ESCALA_MENSAL)||'null');return Array.isArray(salva)&&salva.length?salva:JSON.parse(JSON.stringify(escalaDezembro2026));}
+    try{const salva=JSON.parse(localStorage.getItem(KEY_EQUIPE_ESCALA_MENSAL)||'null');return Array.isArray(salva)?salva:JSON.parse(JSON.stringify(escalaDezembro2026));}
     catch(e){return JSON.parse(JSON.stringify(escalaDezembro2026));}
   }
   function salvarEquipeEscalaMensal(){localStorage.setItem(KEY_EQUIPE_ESCALA_MENSAL,JSON.stringify(equipeEscalaMensalAtual));}
@@ -1975,15 +1978,29 @@
     if(!nome){alert('Informe o nome do colaborador.');$('novo-escala-nome').focus();return;}
     equipeEscalaMensalAtual=carregarEquipeEscalaMensal();
     if(equipeEscalaMensalAtual.some(c=>c.nome.toUpperCase()===nome)){alert('Já existe um colaborador com esse nome na escala.');return;}
-    equipeEscalaMensalAtual.push({nome,filial:filial||'NÃO INFORMADA',horario,grupo:'Novo colaborador',dias:[]});
+    equipeEscalaMensalAtual.push({nome,horario,grupo:'',dias:[]});
     salvarEquipeEscalaMensal();
     const mes=$('escala-mes').value;
     const todas=carregarEscalasMensais();
     const atual=todas[mes]||dadosEscalaDoMes(mes);
-    if(!atual.some(c=>c.nome===nome))atual.push({nome,filial:filial||'NÃO INFORMADA',horario,grupo:'Novo colaborador',dias:[]});
+    if(!atual.some(c=>c.nome===nome))atual.push({nome,horario,grupo:'',dias:[]});
     todas[mes]=atual;localStorage.setItem(KEY_ESCALA_MENSAL,JSON.stringify(todas));
-    $('novo-escala-nome').value='';$('novo-escala-filial').value='';$('novo-escala-horario').value='';
+    $('novo-escala-nome').value='';$('novo-escala-horario').value='';
     $('form-novo-colaborador-escala').hidden=true;
+    renderEscalaMensal();
+  }
+
+  function excluirColaboradorEscala(indice){
+    const colaborador=escalaMensalAtual[indice];
+    if(!colaborador)return;
+    if(!confirm('Deseja realmente excluir '+colaborador.nome+' da equipe e de todas as escalas mensais salvas neste navegador?'))return;
+    equipeEscalaMensalAtual=carregarEquipeEscalaMensal().filter(c=>c.nome!==colaborador.nome);
+    salvarEquipeEscalaMensal();
+    const todas=carregarEscalasMensais();
+    Object.keys(todas).forEach(mes=>{
+      if(Array.isArray(todas[mes]))todas[mes]=todas[mes].filter(c=>c.nome!==colaborador.nome);
+    });
+    localStorage.setItem(KEY_ESCALA_MENSAL,JSON.stringify(todas));
     renderEscalaMensal();
   }
 
@@ -2004,7 +2021,7 @@
     const totalDias = new Date(ano,numeroMes,0).getDate();
     const nomesDias = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
     escalaMensalAtual = dadosEscalaDoMes(mes);
-    let cabecalho = '<tr><th rowspan="2">Funcionário</th><th rowspan="2">Filial</th><th rowspan="2">Horário</th><th rowspan="2">Grupo / folga fixa</th>';
+    let cabecalho = '<tr><th rowspan="2">Funcionário</th><th rowspan="2">Horário</th><th rowspan="2" class="roster-actions-col">Ações</th>';
     for(let dia=1;dia<=totalDias;dia++){
       const semana = new Date(ano,numeroMes-1,dia).getDay();
       cabecalho += '<th class="roster-day '+(semana===0?'roster-sunday':'')+'"><small>'+nomesDias[semana]+'</small>'+String(dia).padStart(2,'0')+'</th>';
@@ -2019,7 +2036,7 @@
         const semana = new Date(ano,numeroMes-1,dia).getDay();
         celulas += '<td class="roster-day '+(semana===0?'roster-sunday':'')+'"><select aria-label="'+esc(colab.nome)+' dia '+dia+'" onchange="alterarDiaEscala('+indice+','+dia+',this.value)" class="'+classe+'"><option value="" '+(!valor?'selected':'')+'>—</option>'+escalaDiasPermitidos.slice(1).map(op=>'<option value="'+op+'" '+(valor===op?'selected':'')+'>'+op+'</option>').join('')+'</select></td>';
       }
-      return '<tr><td class="roster-employee">'+esc(colab.nome)+'</td><td class="roster-branch">'+esc(colab.filial)+'</td><td class="roster-hours"><input class="roster-time-input" type="text" aria-label="Horário de '+esc(colab.nome)+'" value="'+esc(colab.horario || '')+'" placeholder="08:00 – 17:00" onchange="alterarHorarioEscala('+indice+',this.value)" onkeydown="if(event.key===\'Enter\')this.blur()"></td><td class="roster-group">'+esc(colab.grupo)+'</td>'+celulas+'</tr>';
+      return '<tr><td class="roster-employee">'+esc(colab.nome)+'</td><td class="roster-hours"><input class="roster-time-input" type="text" aria-label="Horário de '+esc(colab.nome)+'" value="'+esc(colab.horario || '')+'" placeholder="08:00 – 17:00" onchange="alterarHorarioEscala('+indice+',this.value)" onkeydown="if(event.key===\'Enter\')this.blur()"></td><td class="roster-actions-col"><button type="button" class="roster-delete-button" onclick="excluirColaboradorEscala('+indice+')" aria-label="Excluir '+esc(colab.nome)+'" title="Excluir funcionário">Excluir</button></td>'+celulas+'</tr>';
     }).join('');
     const dataMes = new Date(ano,numeroMes-1,1).toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
     const titulo = $('tabela-escala-mensal');
