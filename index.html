@@ -405,16 +405,11 @@
 
   /* ===== FUNDO COLORIDO + CONTRASTE REFORCADO ===== */
   body::before{
-    opacity:1;
+    opacity:.34;
     background:
-      radial-gradient(ellipse at 12% 12%, rgba(59,130,246,.22), transparent 34%),
-      radial-gradient(ellipse at 88% 16%, rgba(139,92,246,.20), transparent 32%),
-      radial-gradient(ellipse at 78% 88%, rgba(16,185,129,.19), transparent 34%),
-      radial-gradient(ellipse at 18% 86%, rgba(245,158,11,.13), transparent 30%),
-      linear-gradient(135deg,#eef3fa 0%,#f7f4fc 48%,#edf7f3 100%);
-    background-repeat:no-repeat;
-    background-size:cover;
-    background-position:center;
+      linear-gradient(115deg,rgba(9,35,76,.48),rgba(20,68,119,.25) 48%,rgba(8,31,64,.40)),
+      url("./fundo-processos.jpg") center center / cover no-repeat;
+    background-attachment:fixed;
   }
   .topbar{background:rgba(255,255,255,.84);border-bottom-color:rgba(148,163,184,.38);}
   .sidebar{background:rgba(255,255,255,.88);border-right-color:rgba(148,163,184,.38);}
@@ -443,16 +438,11 @@
   th{background:#eaf0f7;color:#455b73;}
   tbody tr:hover{background:rgba(59,130,246,.055);}
   [data-theme="dark"] body::before{
-    opacity:1;
+    opacity:.23;
     background:
-      radial-gradient(ellipse at 12% 12%,rgba(37,99,235,.28),transparent 35%),
-      radial-gradient(ellipse at 88% 16%,rgba(124,58,237,.25),transparent 33%),
-      radial-gradient(ellipse at 78% 88%,rgba(5,150,105,.22),transparent 34%),
-      radial-gradient(ellipse at 18% 86%,rgba(217,119,6,.14),transparent 30%),
-      linear-gradient(135deg,#101b2a 0%,#1b1930 50%,#10251f 100%);
-    background-repeat:no-repeat;
-    background-size:cover;
-    background-position:center;
+      linear-gradient(115deg,rgba(5,17,34,.76),rgba(10,35,65,.62) 48%,rgba(5,16,32,.78)),
+      url("./fundo-processos.jpg") center center / cover no-repeat;
+    background-attachment:fixed;
   }
   [data-theme="dark"] .topbar{background:rgba(19,31,47,.88);border-bottom-color:rgba(100,130,160,.35);}
   [data-theme="dark"] .sidebar{background:rgba(20,32,47,.91);border-right-color:rgba(100,130,160,.32);}
