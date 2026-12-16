@@ -183,16 +183,26 @@
 
   /* NOVA ESCALA 5x2 — módulo independente */
   .five2-roster-card{width:100%;max-width:100%;min-width:0;margin-top:18px;overflow:hidden;}
-  .five2-roster-card .roster-heading h3{color:#217346;}
-  .five2-rule-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:0 0 12px;}
-  .five2-rule{padding:10px 12px;border:1px solid var(--line);border-left:3px solid #217346;border-radius:8px;background:var(--soft);min-width:0;}
-  .five2-rule strong{display:block;font-size:12px;color:var(--brand);margin-bottom:3px;}
-  .five2-rule span{font-size:11px;color:var(--muted);line-height:1.4;}
-  .five2-alert{padding:10px 12px;margin:0 0 12px;border:1px solid var(--line);border-radius:8px;background:var(--soft);font-size:12px;line-height:1.5;color:var(--ink);}
-  .five2-alert .ok{color:#16834d;font-weight:800;}.five2-alert .warn{color:#b7791f;font-weight:800;}
-  .five2-table{min-width:1250px!important;}.five2-table select{min-width:38px;}
-  .five2-table select.status-folga{background:rgba(185,138,85,.2);color:#8a5a16;font-weight:800;}
+  .five2-roster-card .roster-heading h3{color:#217346;font-size:21px!important;font-weight:900!important;letter-spacing:.3px;}
+  .five2-roster-card .roster-subtitle{font-size:14px!important;font-weight:600!important;}
+  .five2-rule-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 14px;}
+  .five2-rule{padding:12px 14px;border:1px solid var(--line);border-left:4px solid #217346;border-radius:8px;background:var(--soft);min-width:0;}
+  .five2-rule strong{display:block;font-size:15px;font-weight:900;color:var(--brand);margin-bottom:4px;}
+  .five2-rule span{font-size:13px;font-weight:600;color:var(--muted);line-height:1.45;}
+  .five2-alert{padding:12px 14px;margin:0 0 14px;border:1px solid var(--line);border-radius:8px;background:var(--soft);font-size:14px;font-weight:600;line-height:1.55;color:var(--ink);}
+  .five2-alert .ok{color:#16834d;font-weight:900;}.five2-alert .warn{color:#b7791f;font-weight:900;}
+  .five2-table{min-width:1450px!important;font-size:13px!important;font-weight:800!important;}
+  .five2-table th,.five2-table td{font-weight:800!important;padding:8px 4px!important;}
+  .five2-table th{font-size:12px!important;font-weight:900!important;}
+  .five2-table th small{font-size:10px!important;font-weight:800!important;}
+  .five2-table td.roster-employee{font-size:13px!important;font-weight:900!important;}
+  .five2-table td.roster-branch{font-size:11px!important;font-weight:800!important;}
+  .five2-table td.roster-hours{font-size:12px!important;font-weight:900!important;}
+  .five2-table select{min-width:42px;font-size:12px!important;font-weight:900!important;}
+  .five2-table select.status-folga{background:rgba(185,138,85,.2);color:#8a5a16;font-weight:900;}
   .five2-table td.five2-rest{background:rgba(185,138,85,.12);}.five2-table td.five2-work{background:rgba(16,185,129,.06);}
+  .five2-legend{font-size:13px!important;font-weight:800!important;}
+  .five2-roster-card .roster-footnote{font-size:12px!important;font-weight:600!important;}
   @media(max-width:900px){.five2-rule-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
   @media(max-width:600px){.five2-rule-grid{grid-template-columns:1fr 1fr;}.five2-rule{padding:8px;}}
   @media print{
@@ -200,20 +210,20 @@
     body.print-5x2 #tab-escala>.five2-roster-card{display:block!important;}
     body.print-5x2 .five2-roster-card{display:block!important;width:100%!important;max-width:none!important;box-sizing:border-box!important;box-shadow:none!important;border:0!important;border-radius:0!important;padding:0!important;margin:0!important;background:#fff!important;overflow:visible!important;break-inside:avoid!important;}
     body.print-5x2 .five2-roster-card .roster-heading{display:block!important;margin:0 0 10px!important;padding:0 0 8px!important;border-bottom:2px solid #217346!important;}
-    body.print-5x2 .five2-roster-card .roster-heading h3{font-size:18px!important;color:#217346!important;}
+    body.print-5x2 .five2-roster-card .roster-heading h3{font-size:22px!important;font-weight:900!important;color:#217346!important;}
     body.print-5x2 .five2-rule-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px!important;}
     body.print-5x2 .five2-rule{padding:7px!important;border:1px solid #b9cbbd!important;border-left:3px solid #217346!important;background:#f1f6f2!important;}
-    body.print-5x2 .five2-rule strong{font-size:9px!important;color:#185c38!important;}
-    body.print-5x2 .five2-rule span{font-size:8px!important;color:#33483a!important;}
-    body.print-5x2 .five2-alert{font-size:8px!important;padding:6px!important;background:#f5f7f5!important;color:#26382c!important;}
-    body.print-5x2 .five2-table{min-width:0!important;width:100%!important;table-layout:fixed!important;font-size:8px!important;border-collapse:collapse!important;}
-    body.print-5x2 .five2-table th,body.print-5x2 .five2-table td{padding:6px 2px!important;border:1px solid #aebdb3!important;color:#202a35!important;background:#fff!important;font-size:8px!important;}
+    body.print-5x2 .five2-rule strong{font-size:11px!important;font-weight:900!important;color:#185c38!important;}
+    body.print-5x2 .five2-rule span{font-size:10px!important;font-weight:700!important;color:#33483a!important;}
+    body.print-5x2 .five2-alert{font-size:10px!important;font-weight:700!important;padding:8px!important;background:#f5f7f5!important;color:#26382c!important;}
+    body.print-5x2 .five2-table{min-width:0!important;width:100%!important;table-layout:fixed!important;font-size:10px!important;font-weight:800!important;border-collapse:collapse!important;}
+    body.print-5x2 .five2-table th,body.print-5x2 .five2-table td{padding:8px 2px!important;border:1px solid #aebdb3!important;color:#202a35!important;background:#fff!important;font-size:10px!important;font-weight:800!important;}
     body.print-5x2 .five2-table th{background:#217346!important;color:#fff!important;}
     body.print-5x2 .five2-table th small{color:#e5f2e9!important;}
     body.print-5x2 .five2-table tbody tr:nth-child(even) td{background:#f1f6f2!important;}
     body.print-5x2 .five2-table td.five2-rest{background:#f8ecd9!important;}
-    body.print-5x2 .five2-table select{appearance:none!important;border:0!important;background:transparent!important;color:#202a35!important;font-size:8px!important;font-weight:700!important;padding:0!important;text-align:center!important;text-align-last:center!important;}
-    body.print-5x2 .five2-legend{display:flex!important;gap:10px!important;padding:7px!important;border:1px solid #c7d4ca!important;background:#f4f7f4!important;color:#33483a!important;font-size:8px!important;}
+    body.print-5x2 .five2-table select{appearance:none!important;border:0!important;background:transparent!important;color:#202a35!important;font-size:10px!important;font-weight:900!important;padding:0!important;text-align:center!important;text-align-last:center!important;}
+    body.print-5x2 .five2-legend{display:flex!important;gap:10px!important;padding:8px!important;border:1px solid #c7d4ca!important;background:#f4f7f4!important;color:#33483a!important;font-size:10px!important;font-weight:800!important;}
     body.print-5x2 .five2-roster-card .roster-footnote{font-size:8px!important;color:#536273!important;}
   }
   /* AJUSTE RESPONSIVO DA ESCALA MENSAL */
