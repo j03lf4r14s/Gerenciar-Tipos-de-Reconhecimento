@@ -465,6 +465,111 @@
   [data-theme="dark"] tbody tr:hover{background:rgba(96,165,250,.09);}
   [data-theme="dark"] .btn-primary{background:linear-gradient(135deg,#397bd0,#6958c8);}
 
+
+  
+  /* ===== REFINO GLASS: NAVEGAÇÃO MAIS TRANSPARENTE + FUNDO GRÁFICO ===== */
+  .sidebar{
+    background:rgba(225,239,251,.48)!important;
+    -webkit-backdrop-filter:blur(28px) saturate(185%);
+    backdrop-filter:blur(28px) saturate(185%);
+    border-right:1px solid rgba(255,255,255,.62)!important;
+    box-shadow:8px 0 34px rgba(20,48,82,.10),inset -1px 0 rgba(255,255,255,.35);
+  }
+  .topbar{
+    background:rgba(232,243,253,.48)!important;
+    -webkit-backdrop-filter:blur(26px) saturate(190%);
+    backdrop-filter:blur(26px) saturate(190%);
+    border-bottom:1px solid rgba(255,255,255,.62)!important;
+  }
+  .nav{
+    background:rgba(255,255,255,.20);
+    border:1px solid rgba(255,255,255,.28);
+    -webkit-backdrop-filter:blur(16px) saturate(175%);
+    backdrop-filter:blur(16px) saturate(175%);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.35);
+    transition:all .22s ease;
+  }
+  .nav:hover{
+    background:rgba(255,255,255,.48)!important;
+    border-color:rgba(255,255,255,.72);
+    box-shadow:0 7px 20px rgba(42,91,145,.12),inset 0 1px 0 rgba(255,255,255,.75);
+  }
+  .nav.active{
+    background:linear-gradient(115deg,rgba(73,145,226,.34),rgba(139,112,224,.25))!important;
+    border:1px solid rgba(255,255,255,.68)!important;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.68),0 8px 22px rgba(46,104,177,.16)!important;
+  }
+  .card,.kpi,.item-card{
+    background:rgba(245,250,255,.62)!important;
+    -webkit-backdrop-filter:blur(23px) saturate(185%);
+    backdrop-filter:blur(23px) saturate(185%);
+    border:1px solid rgba(255,255,255,.72)!important;
+    box-shadow:0 12px 34px rgba(21,55,95,.12),inset 0 1px 0 rgba(255,255,255,.82)!important;
+  }
+  body::before{
+    opacity:.56!important;
+    background:
+      linear-gradient(115deg,rgba(5,28,63,.30),rgba(26,91,150,.10) 48%,rgba(28,39,95,.28)),
+      radial-gradient(circle at 78% 22%,rgba(75,157,255,.25),transparent 26%),
+      radial-gradient(circle at 18% 78%,rgba(124,101,220,.20),transparent 30%),
+      url("./fundo-processos.jpg") center center / cover no-repeat!important;
+    background-attachment:fixed!important;
+  }
+  /* Linhas, pontos e nós gráficos decorativos sobre a foto */
+  .main{position:relative;isolation:isolate;}
+  .main::after{
+    content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.30;
+    background-image:
+      linear-gradient(135deg,transparent 0 46%,rgba(93,174,255,.28) 46.1%,transparent 46.35%),
+      linear-gradient(35deg,transparent 0 68%,rgba(180,155,255,.24) 68.1%,transparent 68.35%),
+      radial-gradient(circle,rgba(255,255,255,.8) 1.2px,transparent 1.8px);
+    background-size:620px 420px,760px 520px,34px 34px;
+    background-position:right 4% top 8%,left 2% bottom 4%,right 8% center;
+    mask-image:linear-gradient(to bottom,black,transparent 92%);
+  }
+  [data-theme="dark"] .sidebar{
+    background:rgba(10,25,43,.58)!important;
+    border-right-color:rgba(150,190,225,.25)!important;
+    box-shadow:8px 0 34px rgba(0,0,0,.24),inset -1px 0 rgba(255,255,255,.08);
+  }
+  [data-theme="dark"] .topbar{
+    background:rgba(9,24,42,.56)!important;
+    border-bottom-color:rgba(150,190,225,.22)!important;
+  }
+  [data-theme="dark"] .nav{
+    background:rgba(110,153,190,.10);
+    border-color:rgba(170,205,235,.15);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.07);
+  }
+  [data-theme="dark"] .nav:hover{
+    background:rgba(94,158,220,.24)!important;
+    border-color:rgba(170,210,245,.34);
+  }
+  [data-theme="dark"] .nav.active{
+    background:linear-gradient(115deg,rgba(50,130,210,.42),rgba(126,91,205,.34))!important;
+    border-color:rgba(174,211,246,.35)!important;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 8px 22px rgba(0,0,0,.18)!important;
+  }
+  [data-theme="dark"] .card,[data-theme="dark"] .kpi,[data-theme="dark"] .item-card{
+    background:rgba(12,27,44,.66)!important;
+    border-color:rgba(150,190,225,.24)!important;
+    box-shadow:0 12px 34px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.08)!important;
+  }
+  [data-theme="dark"] body::before{
+    opacity:.44!important;
+    background:
+      linear-gradient(115deg,rgba(2,12,27,.68),rgba(8,35,65,.42) 48%,rgba(12,15,48,.66)),
+      radial-gradient(circle at 78% 22%,rgba(57,139,226,.20),transparent 26%),
+      radial-gradient(circle at 18% 78%,rgba(120,91,205,.17),transparent 30%),
+      url("./fundo-processos.jpg") center center / cover no-repeat!important;
+    background-attachment:fixed!important;
+  }
+  [data-theme="dark"] .main::after{opacity:.22;}
+  @media(max-width:900px){
+    .sidebar{background:rgba(235,245,253,.82)!important;}
+    [data-theme="dark"] .sidebar{background:rgba(10,25,43,.88)!important;}
+  }
+
 </style>
 </head>
 <body>
