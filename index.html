@@ -1571,6 +1571,111 @@
 
 
   // ==========================================
+
+  // ==========================================
+  // BLOQUEIO LOCAL DE ACESSO
+  // ==========================================
+  const AUTH_KEY = 'gestao_integrada_senha_hash_v1';
+  const AUTH_RECOVERY_CODE = '12111991';
+  let authMode = 'login';
+
+  async function hashAcesso(valor) {
+    const bytes = new TextEncoder().encode(String(valor));
+    const digest = await crypto.subtle.digest('SHA-256', bytes);
+    return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2,'0')).join('');
+  }
+
+  function mostrarModoAcesso(modo) {
+    authMode = modo;
+    const hasPassword = !!localStorage.getItem(AUTH_KEY);
+    $('auth-error').textContent = '';
+    $('auth-password').value = '';
+    $('auth-code').value = '';
+    $('auth-confirm').value = '';
+    $('auth-new-password').value = '';
+    $('auth-code-group').hidden = modo !== 'recover';
+    $('auth-new-password-group').hidden = modo !== 'recover';
+    $('auth-confirm-group').hidden = modo !== 'setup' && modo !== 'recover';
+    $('auth-password-group').hidden = modo === 'recover';
+    $('auth-password').required = modo !== 'recover';
+    $('auth-code').required = modo === 'recover';
+    $('auth-new-password').required = modo === 'recover';
+    $('auth-confirm').required = modo === 'setup' || modo === 'recover';
+    $('auth-recovery').hidden = modo !== 'login' || !hasPassword;
+    $('auth-back').hidden = modo === 'login';
+    if (modo === 'setup') {
+      $('auth-title').textContent = 'Criar sua senha';
+      $('auth-description').textContent = 'Defina uma senha para proteger o acesso ao sistema neste dispositivo.';
+      $('auth-submit').textContent = 'Criar senha e acessar';
+    } else if (modo === 'recover') {
+      $('auth-title').textContent = 'Recuperar acesso';
+      $('auth-description').textContent = 'Informe o código de recuperação e cadastre uma nova senha.';
+      $('auth-submit').textContent = 'Redefinir senha';
+    } else {
+      $('auth-title').textContent = 'Acesso protegido';
+      $('auth-description').textContent = 'Digite sua senha para acessar o Sistema de Gestão Integrado.';
+      $('auth-submit').textContent = 'Entrar no sistema';
+    }
+    $('auth-password').setAttribute('autocomplete',modo === 'setup' ? 'new-password' : 'current-password');
+  }
+
+  function mostrarTelaAcesso() {
+    const modo = localStorage.getItem(AUTH_KEY) ? 'login' : 'setup';
+    mostrarModoAcesso(modo);
+    $('auth-gate').hidden = false;
+  }
+
+  function mostrarRecuperacao() { mostrarModoAcesso('recover'); $('auth-code').focus(); }
+
+  function alternarVisibilidadeSenha(id, botao) {
+    const campo = $(id);
+    campo.type = campo.type === 'password' ? 'text' : 'password';
+    botao.textContent = campo.type === 'password' ? '◉' : '◎';
+  }
+
+  async function processarAcesso(event) {
+    event.preventDefault();
+    const erro = $('auth-error');
+    erro.textContent = '';
+    try {
+      if (authMode === 'setup' || authMode === 'recover') {
+        const senhaNova = authMode === 'recover' ? $('auth-new-password').value : $('auth-password').value;
+        if (senhaNova.length < 4) { erro.textContent = 'A senha precisa ter pelo menos 4 caracteres.'; return; }
+        if (senhaNova !== $('auth-confirm').value) { erro.textContent = 'As senhas não coincidem.'; return; }
+        if (authMode === 'recover' && $('auth-code').value !== AUTH_RECOVERY_CODE) {
+          erro.textContent = 'Código de recuperação incorreto.'; return;
+        }
+        localStorage.setItem(AUTH_KEY, await hashAcesso(senhaNova));
+        liberarSistema();
+        return;
+      }
+      const hash = await hashAcesso($('auth-password').value);
+      if (hash !== localStorage.getItem(AUTH_KEY)) {
+        erro.textContent = 'Senha incorreta. Tente novamente.';
+        $('auth-password').select();
+        return;
+      }
+      liberarSistema();
+    } catch (e) {
+      erro.textContent = 'Não foi possível validar. Verifique se o navegador permite armazenamento local.';
+    }
+  }
+
+  function liberarSistema() {
+    $('auth-gate').hidden = true;
+    $('auth-form').reset();
+    $('auth-error').textContent = '';
+  }
+
+  function bloquearSistema() {
+    $('auth-gate').hidden = false;
+    mostrarModoAcesso('login');
+    $('auth-password').focus();
+  }
+
+  // O sistema inicia bloqueado em cada abertura ou recarregamento da página.
+  document.addEventListener('DOMContentLoaded', mostrarTelaAcesso);
+
   // INICIALIZAÇÃO GERAL
   // ==========================================
   function init() {
