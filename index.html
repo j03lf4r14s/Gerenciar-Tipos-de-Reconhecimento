@@ -1183,6 +1183,24 @@
     return { colaboradores: [], ordens: [], projetos: [], licoes: [], reconhecimentos: [], tipos_reconhecimento: [...TIPOS_REC_PADRAO], comunicacao: [...COMUNICACAO_PADRAO] };
   }
 
+  function registrarReconhecimentosHistoricos() {
+    const registros = [
+      { chave: 'historico-2026-10-21-hayanna-down-olt', colaborador: 'HAYANNA', tipo: 'APLICATIVO E OUTROS PROCEDIMENTOS', motivo: 'SERVIÇO - DOWN DA OLT', data: '2026-10-21' },
+      { chave: 'historico-2026-10-21-renato-missao-upgrade', colaborador: 'RENATO', tipo: 'APLICATIVO E OUTROS PROCEDIMENTOS', motivo: 'CAMPANHA MISSÃO UPGRADE', data: '2026-10-21' },
+      { chave: 'historico-2026-10-21-jaynnara-titularidade', colaborador: 'JAYNNARA', tipo: 'APLICATIVO E OUTROS PROCEDIMENTOS', motivo: 'ALTERAÇÃO DE TITULARIDADE', data: '2026-10-21' },
+      { chave: 'historico-2026-10-21-gabriel-instalacao', colaborador: 'GABRIEL', tipo: 'APLICATIVO E OUTROS PROCEDIMENTOS', motivo: 'INSTALAÇÃO E ATIVAÇÃO DE NOVOS CLIENTES - ORDEM DE SERVIÇO', data: '2026-10-21' },
+      { chave: 'historico-2026-12-02-gabriel-backoffice', colaborador: 'GABRIEL', tipo: 'APLICATIVO E OUTROS PROCEDIMENTOS', motivo: 'BACKOFFICE INTERNO', data: '2026-12-02' }
+    ];
+    let alterado = false;
+    registros.forEach((registro, indice) => {
+      if (!db.reconhecimentos.some(r => r.chaveHistorico === registro.chave)) {
+        db.reconhecimentos.push({ id: 2026121600 + indice, colabId: null, colaborador: registro.colaborador, tipo: registro.tipo, motivo: registro.motivo, data: registro.data, chaveHistorico: registro.chave });
+        alterado = true;
+      }
+    });
+    if (alterado) salvarTudo();
+  }
+
   function switchTab(tabId, el) {
     document.querySelectorAll('.tab-content').forEach(s => s.classList.remove('active'));
     document.querySelectorAll('.nav').forEach(a => a.classList.remove('active'));
@@ -1425,7 +1443,7 @@
   function adicionarTipoRec(e) { e.preventDefault(); db.tipos_reconhecimento.push($('t_nome').value); $('t_nome').value=''; salvarTudo(); renderTiposRec(); }
   async function removerTipo(i) { if(await confirmar('Remover?')){ db.tipos_reconhecimento.splice(i,1); salvarTudo(); renderTiposRec(); } }
 
-  function renderReconhecimentos() { $('tb-reconhecimento').innerHTML = db.reconhecimentos.map(r=>`<tr><td>${esc(nomeColab(r.colabId))}</td><td>${esc(r.tipo)}</td><td>${esc(r.motivo)}</td><td>${fmtData(r.data)}</td><td><button class="btn-sm btn-danger" onclick="db.reconhecimentos=db.reconhecimentos.filter(x=>x.id!==${r.id});salvarTudo();renderReconhecimentos();">X</button></td></tr>`).join('')||'<tr><td colspan="5" class="empty">Vazio.</td></tr>'; }
+  function renderReconhecimentos() { $('tb-reconhecimento').innerHTML = db.reconhecimentos.map(r=>`<tr><td>${esc(r.colaborador || nomeColab(r.colabId))}</td><td>${esc(r.tipo)}</td><td>${esc(r.motivo)}</td><td>${fmtData(r.data)}</td><td><button class="btn-sm btn-danger" onclick="db.reconhecimentos=db.reconhecimentos.filter(x=>x.id!==${r.id});salvarTudo();renderReconhecimentos();">X</button></td></tr>`).join('')||'<tr><td colspan="5" class="empty">Vazio.</td></tr>'; }
   function abrirReconhecimento() { $('r_colab').innerHTML = optsColabs(null, true); $('r_tipo').innerHTML = db.tipos_reconhecimento.map(t=>`<option>${esc(t)}</option>`).join(''); $('dlgRec').showModal(); }
   function salvarReconhecimento(e) { e.preventDefault(); db.reconhecimentos.push({id:Date.now(), colabId:Number($('r_colab').value), tipo:$('r_tipo').value, motivo:$('r_motivo').value, data:hojeISO()}); salvarTudo(); fecharModal('dlgRec'); renderReconhecimentos(); }
 
@@ -1884,7 +1902,10 @@
   // ==========================================
   function init() {
     try { const t = localStorage.getItem('sistema_gestao_tema'); if(t) document.documentElement.dataset.theme = t; } catch(e){}
-    db = carregar(); const h = hojeISO();
+    db = carregar();
+    if (!Array.isArray(db.reconhecimentos)) db.reconhecimentos = [];
+    registrarReconhecimentosHistoricos();
+    const h = hojeISO();
     $('f_de').value = addDias(h, -90); $('f_ate').value = h;
     renderColabs(); renderTiposRec(); renderReconhecimentos(); renderProjetos(); renderLicoes(); renderDashboard();
     
